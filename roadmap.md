@@ -83,3 +83,9 @@
 - [x] Remove Other payments and payment-row scrolling.
 - [x] Balance remaining tiles and show the complete Mobile money label.
 - [x] Verify desktop and phone layout and category switching.
+
+# Deposit and Withdraw organization
+- [x] Limit withdrawal choices to Mobile money and Bank.
+- [x] Move Deposit to one in-form selector with payment-page categories and real checkout.
+- [x] Check method switching with screen tests and run payment tests (100 passed).
+- [ ] Verify signed-in desktop and phone layouts (requires an available Firebase session).

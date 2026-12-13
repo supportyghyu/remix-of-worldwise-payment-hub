@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, CreditCard, Landmark, RefreshCw, Smartphone, Wallet } from "lucide-react";
+import { ArrowRight, Landmark, RefreshCw, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -945,16 +945,13 @@ export function WithdrawMoney({ country, verified }: { country: string; verified
   const tiles = [
     ["mobile", "Mobile money", "To a mobile wallet", Smartphone],
     ["bank", "Bank", "To your bank account", Landmark],
-    ["card", "Card", "Coming soon", CreditCard],
-    ["apple", "Apple Pay", "Coming soon", Wallet],
-    ["google", "Google Pay", "Coming soon", Wallet],
   ] as const;
   const top = (
     <div className="mt-5">
       <p className={step}>
         <span className={num}>1</span>Withdraw to
       </p>
-      <div role="radiogroup" aria-label="Withdraw to" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div role="radiogroup" aria-label="Withdraw to" className="grid grid-cols-2 gap-2">
         {tiles.map(([v, name, hint, Icon]) => (
           <button
             key={v}
