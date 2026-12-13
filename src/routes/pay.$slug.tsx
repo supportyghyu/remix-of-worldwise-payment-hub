@@ -102,7 +102,7 @@ function PayPage() {
           <p className="relative hidden items-center gap-2 text-xs text-primary-foreground/80 lg:flex"><ShieldCheck className="h-4 w-4" />Secured by Livra Payment</p>
         </aside>
 
-        <main className="flex flex-col items-center justify-center px-1 py-4 sm:px-8 lg:py-8">
+        <main className="flex min-w-0 flex-col items-center justify-center px-1 py-4 sm:px-8 lg:py-8">
           <div className="w-full max-w-md">
             {result ? <Outcome result={result} price={price} business={link.business} files={files} slug={slug} /> : (
               <>
