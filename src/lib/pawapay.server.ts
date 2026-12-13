@@ -31,18 +31,24 @@ export async function verifyFirebase(token: string | undefined) {
   return { uid: user.localId, token: idToken };
 }
 export async function providerCall(path: string, body?: unknown): Promise<Record<string, unknown>> {
+  // Direct key (PAWAPAY_API_KEY, server env only) wins; otherwise the Lovable connector is used.
+  const direct = process.env["PAWAPAY_API_KEY"];
   const key = process.env["UDC_PAWAPAY_API_KEY"],
     gateway = process.env["LOVABLE_API_KEY"];
-  if (!key || !gateway) throw new Error("pawaPay is not connected yet.");
+  if (!direct && (!key || !gateway)) throw new Error("pawaPay is not connected yet.");
+  const base = direct
+    ? process.env["PAWAPAY_ENV"]?.toLowerCase() === "sandbox"
+      ? "https://api.sandbox.pawapay.io"
+      : "https://api.pawapay.io"
+    : "https://connector-gateway.lovable.dev/udc_pawapay";
+  const auth: Record<string, string> = direct
+    ? { Authorization: `Bearer ${direct}` }
+    : { Authorization: `Bearer ${gateway}`, "X-Connection-Api-Key": key! };
   let response: Response;
   try {
-    response = await fetch(`https://connector-gateway.lovable.dev/udc_pawapay${path}`, {
+    response = await fetch(`${base}${path}`, {
       method: body ? "POST" : "GET",
-      headers: {
-        Authorization: `Bearer ${gateway}`,
-        "X-Connection-Api-Key": key,
-        "Content-Type": "application/json",
-      },
+      headers: { ...auth, "Content-Type": "application/json" },
       ...(body ? { body: JSON.stringify(body) } : {}),
       signal: AbortSignal.timeout(25000),
     });

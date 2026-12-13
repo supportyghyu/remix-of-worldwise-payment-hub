@@ -6,13 +6,17 @@ type Session = { uid: string; token: string };
 
 /** One call to Whop through the connector; the key never leaves the server. */
 async function whop(path: string, init: { method?: string; body?: Json; idem?: string } = {}): Promise<Json> {
+  // Direct key (WHOP_API_KEY, server env only) wins; otherwise the Lovable connector is used.
+  const direct = process.env["WHOP_API_KEY"];
   const key = process.env["UDC_WHOP_API_KEY"], gateway = process.env["LOVABLE_API_KEY"];
-  if (!key || !gateway) throw new Error("Whop is not connected yet.");
+  if (!direct && (!key || !gateway)) throw new Error("Whop is not connected yet.");
+  const base = direct ? "https://api.whop.com/api/v1" : "https://connector-gateway.lovable.dev/udc_whop";
+  const auth: Record<string, string> = direct ? { Authorization: `Bearer ${direct}` } : { Authorization: `Bearer ${gateway}`, "X-Connection-Api-Key": key! };
   let res: Response;
   try {
-    res = await fetch(`https://connector-gateway.lovable.dev/udc_whop${path}`, {
+    res = await fetch(`${base}${path}`, {
       method: init.method ?? "GET",
-      headers: { Authorization: `Bearer ${gateway}`, "X-Connection-Api-Key": key, "Content-Type": "application/json", ...(init.idem ? { "Idempotency-Key": init.idem } : {}) },
+      headers: { ...auth, "Content-Type": "application/json", ...(init.idem ? { "Idempotency-Key": init.idem } : {}) },
       ...(init.body ? { body: JSON.stringify(init.body) } : {}),
       signal: AbortSignal.timeout(25000),
     });

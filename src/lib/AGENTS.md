@@ -10,3 +10,4 @@
 - Keep payment requests outside transactions; financial ledger writes require a future trusted admin backend. Why: requests and client-supplied statuses must never create spendable money.
 - Only offer an operation's providers from the account's active configuration. Why: the global provider catalog does not prove account access.
 - Bank withdrawals reference a settlement_requests record the caller owns and copy its currency; rules in firestore.rules and validateBankWithdrawal must change together. Why: money may only be requested to the owner's own saved account.
+- Payment keys: PAWAPAY_API_KEY (+ optional PAWAPAY_ENV=sandbox) and WHOP_API_KEY are read only from server env and call the provider directly; the Lovable connector keys are the fallback. Never hardcode keys: the repo is public and remixed.
