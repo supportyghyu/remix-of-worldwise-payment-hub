@@ -78,3 +78,8 @@
 - [x] List all eligible Whop Other payments with provider names and real checkout.
 - [x] Order categories Card, Mobile money, Bank, then remaining categories.
 - [x] Verify real options, scrollbar and category order on desktop and phone.
+
+# Balanced payment row
+- [x] Remove Other payments and payment-row scrolling.
+- [x] Balance remaining tiles and show the complete Mobile money label.
+- [x] Verify desktop and phone layout and category switching.
