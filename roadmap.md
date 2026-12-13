@@ -89,3 +89,14 @@
 - [x] Move Deposit to one in-form selector with payment-page categories and real checkout.
 - [x] Check method switching with screen tests and run payment tests (100 passed).
 - [ ] Verify signed-in desktop and phone layouts (requires an available Firebase session).
+
+# Universal payment methods and utilities
+- [ ] Keep Card and Crypto available for every country with local-price/USD conversion.
+- [ ] Keep Bank visible and show Coming soon where unsupported.
+- [ ] Mark every utility Coming soon and center the payment-page graphic logo.
+
+# Full administration
+- [ ] Protect admin and team permissions server-side for nexusplatformafrica@gmail.com.
+- [ ] Add provider balances, business/customer/transaction management and detailed business pages.
+- [ ] Add utilities, cards, settlements, settings, team roles and real Whop community chat.
+- [ ] Test permissions, conversion rules and admin/payment screens without moving money.
