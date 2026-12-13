@@ -16,9 +16,9 @@ export const WHOP_TILES: MethodTile[] = [
 ];
 
 export function MethodGrid({ label, tiles, value, onChange, disabled, compact = false }: { label: string; tiles: MethodTile[]; value: string; onChange: (id: string) => void; disabled?: boolean; compact?: boolean }) {
-  return <div role="radiogroup" aria-label={label} className={compact ? "flex flex-wrap justify-center gap-2" : "grid grid-cols-2 gap-2 sm:grid-cols-3"}>
+  return <div role="radiogroup" aria-label={label} className={compact ? "grid grid-flow-col auto-cols-[5.5rem] gap-2 overflow-x-auto p-1 [justify-content:safe_center]" : "grid grid-cols-2 gap-2 sm:grid-cols-3"}>
     {tiles.map((t) => { const on = t.id === value; return <button key={t.id} type="button" role="radio" aria-checked={on} title={t.hint} disabled={disabled && !on} onClick={() => onChange(t.id)}
-      className={`flex min-w-0 flex-col rounded-[8px] border transition-colors disabled:opacity-50 ${compact ? "w-[calc((100%_-_1rem)/3)] max-w-28 items-center gap-1 px-2 py-2 text-center" : "items-start gap-1.5 p-3 text-left"} ${on ? "border-primary bg-secondary ring-2 ring-primary/20" : "border-border bg-background hover:bg-muted"}`}>
+      className={`flex min-w-0 flex-col rounded-[8px] border transition-colors disabled:opacity-50 ${compact ? "items-center gap-1 px-2 py-2 text-center" : "items-start gap-1.5 p-3 text-left"} ${on ? "border-primary bg-secondary ring-2 ring-primary/20" : "border-border bg-background hover:bg-muted"}`}>
       <span className={`flex h-7 items-center ${on ? "text-primary" : "text-muted-foreground"}`}>{t.logo ? <img src={t.logo} alt="" className={`h-7 w-16 object-contain ${compact ? "object-center" : "object-left"}`} /> : glyph[t.icon ?? "mobile"]}</span>
       <span className="w-full truncate text-xs font-semibold">{t.label}</span>
       {!compact && <span className="w-full truncate text-[11px] text-muted-foreground">{t.hint}</span>}
