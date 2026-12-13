@@ -67,3 +67,8 @@
 - [x] Offer Whop and pawaPay choices on payment links filtered by accepted currency.
 - [x] Test method filtering, zero issuing and signed-in/payment screens without charging money.
 - [ ] Confirm successful live Whop deposits, mobile-money link payments and device wallet payments (requires an authorized real charge and a supported wallet device).
+
+# Compact payment choices
+- [x] Center smaller payment category and mobile-network tiles on payment links.
+- [x] Add Apple Pay and Google Pay loading placeholders while secure controls load.
+- [x] Check payment layouts and loading transitions on desktop and phone.

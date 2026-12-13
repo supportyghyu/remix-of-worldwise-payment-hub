@@ -8,7 +8,7 @@ import { useWhopMethods } from "@/lib/use-whop-methods";
 import { CATEGORY_LABELS, whopCategory, type PaymentCategory } from "@/lib/whop-methods";
 import { canonicalAmount, validatePayment, type PaymentOption } from "@/lib/pawapay";
 import { checkMobileLink, payMobileLink } from "@/lib/mobile-links.functions";
-import { FormSkeleton } from "./skeletons";
+import { FormSkeleton, PaymentCheckoutSkeleton } from "./skeletons";
 const WhopCheckout = lazy(() => import("./whop-checkout"));
 type Props = { slug: string; title: string; amount: number; currency: string; payLabel: string; onDone: (o: { state: "paid" | "pending"; reference: string }) => void; onReference: (id: string) => void };
 const input = "mt-1 h-11 w-full rounded-[6px] border border-input bg-background px-3 text-sm outline-hidden focus:border-primary";
@@ -26,12 +26,12 @@ export function PaymentLinkCheckout(props: Props) {
   const option = networks.find((o) => `${o.country}:${o.provider}` === network) ?? networks[0];
   const allowed = methods.filter((m) => whopCategory(m) === selected).map((m) => m.type);
   return <div className="space-y-5">
-    {categories.length ? <MethodGrid label="Payment category" value={selected} onChange={(id) => { const c = categories.find((c) => c === id); if (c && !locked) setPicked(c); }} disabled={locked} tiles={categories.map((c) => ({ id: c, label: CATEGORY_LABELS[c], hint: c === "card" ? "Card & supported wallets" : c === "mobile" ? "Available networks" : `Available in ${props.currency}`, icon: c }))} />
+    {categories.length ? <MethodGrid compact label="Payment category" value={selected} onChange={(id) => { const c = categories.find((c) => c === id); if (c && !locked) setPicked(c); }} disabled={locked} tiles={categories.map((c) => ({ id: c, label: CATEGORY_LABELS[c], hint: c === "card" ? "Card & supported wallets" : c === "mobile" ? "Available networks" : `Available in ${props.currency}`, icon: c }))} />
       : <p className="text-sm text-muted-foreground">{catalogue.isLoading || whop.isLoading ? "Loading payment methods…" : `No payment methods available in ${props.currency}`}</p>}
     {whop.isError && <p role="alert" className="text-xs text-destructive">Whop payment methods could not be loaded. <button type="button" className="underline" onClick={() => void whop.refetch()}>Try again</button></p>}
     {catalogue.isError && <p role="alert" className="text-xs text-destructive">Mobile-money networks could not be loaded. <button type="button" className="underline" onClick={() => void catalogue.refetch()}>Try again</button></p>}
-    {selected === "mobile" && option ? <section className="space-y-4" aria-label="Mobile money methods"><h2 className="text-sm font-semibold">Choose your network</h2><MethodGrid label="Mobile money network" value={`${option.country}:${option.provider}`} disabled={locked} onChange={(id) => { if (!locked) setNetwork(id); }} tiles={networks.map((o) => ({ id: `${o.country}:${o.provider}`, label: o.name, hint: o.countryName, logo: o.logo || undefined, icon: "mobile" }))} /><MobileLinkCheckout key={`${option.country}:${option.provider}`} {...props} option={option} onAttempt={setLocked} /></section>
-      : allowed.length ? <Suspense fallback={<FormSkeleton />}><WhopCheckout key={`${props.slug}:${props.currency}:${selected}`} {...props} method={selected} allowedMethods={allowed} onAttempt={setLocked} /></Suspense>
+    {selected === "mobile" && option ? <section className="space-y-4" aria-label="Mobile money methods"><h2 className="text-sm font-semibold">Choose your network</h2><MethodGrid compact label="Mobile money network" value={`${option.country}:${option.provider}`} disabled={locked} onChange={(id) => { if (!locked) setNetwork(id); }} tiles={networks.map((o) => ({ id: `${o.country}:${o.provider}`, label: o.name, hint: o.countryName, logo: o.logo || undefined, icon: "mobile" }))} /><MobileLinkCheckout key={`${option.country}:${option.provider}`} {...props} option={option} onAttempt={setLocked} /></section>
+      : allowed.length ? <Suspense fallback={<PaymentCheckoutSkeleton wallets={selected === "card"} />}><WhopCheckout key={`${props.slug}:${props.currency}:${selected}`} {...props} method={selected} allowedMethods={allowed} onAttempt={setLocked} /></Suspense>
       : catalogue.isLoading || whop.isLoading ? <FormSkeleton /> : <p className="text-sm text-muted-foreground">Ask the business for a link in another accepted currency.</p>}
   </div>;
 }

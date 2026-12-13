@@ -51,3 +51,23 @@ export function DetailsSkeleton() {
     </div>
   );
 }
+
+/** Loading shapes only; the provider decides which real wallets are supported. */
+export function WalletLoadingSkeleton({ wallet }: { wallet?: "Apple Pay" | "Google Pay" }) {
+  return <div role="status" aria-label={wallet ? `Loading ${wallet}` : "Loading Apple Pay and Google Pay"} className="space-y-2">
+    <div aria-hidden="true" className="grid grid-cols-2 gap-2">{(wallet ? [wallet] : ["Apple Pay", "Google Pay"]).map((name) => <div key={name} className={`flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-muted motion-safe:animate-pulse ${wallet ? "col-span-2" : ""}`}><Skeleton className="h-5 w-5 motion-reduce:animate-none" /><span className="text-xs font-medium text-muted-foreground">{name}</span></div>)}</div>
+    <span className="sr-only">Checking supported wallets…</span>
+  </div>;
+}
+
+export function PaymentCheckoutSkeleton({ wallets = false }: { wallets?: boolean }) {
+  return <div className="space-y-4">
+    {wallets && <WalletLoadingSkeleton />}
+    <div role="status" aria-label="Loading secure payment fields" className="space-y-3">
+      <Skeleton className="h-4 w-24 motion-reduce:animate-none" />
+      <Skeleton className="h-11 w-full motion-reduce:animate-none" />
+      <div className="grid grid-cols-2 gap-3"><Skeleton className="h-11 motion-reduce:animate-none" /><Skeleton className="h-11 motion-reduce:animate-none" /></div>
+      <Skeleton className="h-11 w-full motion-reduce:animate-none" />
+    </div>
+  </div>;
+}
