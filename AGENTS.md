@@ -55,4 +55,4 @@ use the editor.
 - Money-out forms stay open to everyone; MoveMoney asks for verification on submit and the transactions policy still enforces it. No "sandbox" wording anywhere. Why: owner wants a live product where only some services need verification.
 
 - Firebase: db.ts + firestore.rules; see src/lib/AGENTS.md. Why: no client credit.
-- Data and sign-in run on Firebase (src/lib/db.ts, public config in src/lib/firebase-config.ts); table types live in src/lib/db-types.ts and start.ts has no Supabase auth middleware. Why: imported from GitHub without Lovable Cloud, so the generated Supabase integration files don't exist here.
+- Data/sign-in use Firebase (src/lib/db.ts); types in src/lib/db-types.ts; no Supabase auth middleware in start.ts. Why: imported without Lovable Cloud.
