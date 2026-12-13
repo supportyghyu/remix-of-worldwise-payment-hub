@@ -72,3 +72,9 @@
 - [x] Center smaller payment category and mobile-network tiles on payment links.
 - [x] Add Apple Pay and Google Pay loading placeholders while secure controls load.
 - [x] Check payment layouts and loading transitions on desktop and phone.
+
+# Scrollbar and Other payments
+- [x] Show a visible scrollbar underneath payment and network rows.
+- [x] List all eligible Whop Other payments with provider names and real checkout.
+- [x] Order categories Card, Mobile money, Bank, then remaining categories.
+- [x] Verify real options, scrollbar and category order on desktop and phone.

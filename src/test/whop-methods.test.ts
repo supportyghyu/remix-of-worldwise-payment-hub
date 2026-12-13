@@ -9,6 +9,11 @@ describe("real Whop payment categories", () => {
     expect(whopCategory({ ...card, type: "us_bank_account", category: "bank_debit", display_category: "bank" })).toBe("bank");
     expect(whopCategory({ ...card, type: "crypto", category: "crypto", display_category: "crypto" })).toBe("crypto");
   });
+  it("keeps every eligible alternative wallet in Other payments without inventing unavailable options", () => {
+    const alternatives = ["cashapp", "paypal", "alipayhk"].map((type) => ({ ...card, type, display_category: "wallet" }));
+    expect(offeredWhopMethods(alternatives, "USD", 5).filter((m) => whopCategory(m) === "other").map((m) => m.type)).toEqual(["cashapp", "paypal", "alipayhk"]);
+    expect(offeredWhopMethods([{ ...alternatives[0]!, listed: false }, { ...alternatives[1]!, currencies: {} }], "USD", 5)).toEqual([]);
+  });
   it("offers only currency and amount eligible methods", () => {
     expect(offeredWhopMethods([card], "USD", 10)).toEqual([card]);
     expect(offeredWhopMethods([card], "UGX", 10)).toEqual([]);
