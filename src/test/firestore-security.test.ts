@@ -7,7 +7,7 @@ import {
   assertSucceeds,
   type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
-import { doc, setDoc, getDoc, updateDoc } from "firebase/firestore";
+import { collection, doc, getDocs, setDoc, getDoc, updateDoc } from "firebase/firestore";
 const suite = process.env["FIRESTORE_EMULATOR_HOST"] ? describe : describe.skip;
 suite("Firebase payment security rules", () => {
   let env: RulesTestEnvironment;
@@ -193,5 +193,31 @@ suite("Firebase payment security rules", () => {
         role: "admin",
       }),
     );
+  });
+  it("lets the named main admin read transactions but never fabricate ledger credit", async () => {
+    await env.withSecurityRulesDisabled(async (c) =>
+      setDoc(doc(c.firestore(), "transactions/real"), { user_id: "owner", amount: 100, status: "successful" }),
+    );
+    const admin = env.authenticatedContext("admin", { email: "nexusplatformafrica@gmail.com" }).firestore();
+    await assertSucceeds(getDoc(doc(admin, "transactions/real")));
+    await assertFails(setDoc(doc(admin, "transactions/fake-admin"), { user_id: "owner", amount: 1000000, status: "successful" }));
+  });
+  it("binds an invited management member to its own uid and hides the team list", async () => {
+    const email = "finance@example.com";
+    const main = env.authenticatedContext("admin", { email: "nexusplatformafrica@gmail.com" }).firestore();
+    await assertSucceeds(setDoc(doc(main, "admin_team", email), { uid: "", role: "Finance", access: ["transactions:read"], status: "invited" }));
+    const invited = env.authenticatedContext("member", { email }).firestore();
+    await assertSucceeds(updateDoc(doc(invited, "admin_team", email), { uid: "member", status: "active" }));
+    await assertFails(getDocs(collection(invited, "admin_team")));
+    await assertFails(updateDoc(doc(invited, "admin_team", email), { access: ["verification:write"] }));
+  });
+  it("lets the main admin review only a submitted pending verification", async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), "profiles/owner"), { id: "owner", verification_status: "pending", business_name: "Old" });
+      await setDoc(doc(c.firestore(), "verification_requests/owner"), { user_id: "owner", status: "submitted" });
+    });
+    const admin = env.authenticatedContext("admin", { email: "nexusplatformafrica@gmail.com" }).firestore();
+    await assertSucceeds(updateDoc(doc(admin, "profiles/owner"), { verification_status: "verified" }));
+    await assertFails(updateDoc(doc(admin, "profiles/owner"), { verification_status: "unverified", business_name: "Changed" }));
   });
 });

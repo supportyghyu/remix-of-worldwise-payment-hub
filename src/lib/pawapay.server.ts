@@ -25,10 +25,10 @@ export async function verifyFirebase(token: string | undefined) {
     },
   );
   if (!res.ok) throw new Error("Your session expired. Sign in again.");
-  const data = (await res.json()) as { users?: { localId: string; disabled?: boolean }[] };
+  const data = (await res.json()) as { users?: { localId: string; disabled?: boolean; email?: string; emailVerified?: boolean }[] };
   const user = data.users?.[0];
   if (!user || user.disabled) throw new Error("Sign in required.");
-  return { uid: user.localId, token: idToken };
+  return { uid: user.localId, token: idToken, email: (user.email ?? "").trim().toLowerCase(), emailVerified: user.emailVerified === true };
 }
 export async function providerCall(path: string, body?: unknown): Promise<Record<string, unknown>> {
   // Direct key (PAWAPAY_API_KEY, server env only) wins; otherwise the Lovable connector is used.
@@ -72,7 +72,7 @@ export async function catalogue() {
     signedRequestsOnly: config.signatureConfiguration?.signedRequestsOnly === true,
   };
 }
-type Session = Awaited<ReturnType<typeof verifyFirebase>>;
+type Session = Pick<Awaited<ReturnType<typeof verifyFirebase>>, "uid" | "token">;
 const root = () =>
   `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 type Value = {

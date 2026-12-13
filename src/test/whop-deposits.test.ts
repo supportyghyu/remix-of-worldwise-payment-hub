@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { chargeDeposit, depositPaymentState } from "@/lib/whop.server";
-import { depositChargeInput, WHOP_ACCOUNT_ID } from "@/lib/whop";
+import { depositChargeInput, WHOP_ACCOUNT_ID, whopChargeQuote } from "@/lib/whop";
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 const session = { uid: "depositor", token: "test-session" };
 function setup(body: unknown) {
@@ -32,4 +32,16 @@ it("validates deposit amount, supported currency and a real confirmation-token f
   expect(depositChargeInput.safeParse({ amount: 10, currency: "USD", token: "ctok_test123456" }).success).toBe(true);
   expect(depositChargeInput.safeParse({ amount: 0, currency: "USD", token: "ctok_test123456" }).success).toBe(false);
   expect(depositChargeInput.safeParse({ amount: 10, currency: "UGX", token: "ctok_test123456" }).success).toBe(false);
+});
+it("shows UGX but charges its exact USD equivalent", async () => {
+  expect(whopChargeQuote(3700, "UGX")).toEqual({ amount: 1, currency: "USD", converted: true });
+  expect(depositChargeInput.safeParse({ amount: 1, currency: "USD", originalAmount: 3700, originalCurrency: "UGX", token: "ctok_test123456" }).success).toBe(true);
+  expect(depositChargeInput.safeParse({ amount: 0.5, currency: "USD", originalAmount: 3700, originalCurrency: "UGX", token: "ctok_test123456" }).success).toBe(false);
+  const fetch = setup({ id: "pay_test123456", status: "pending", client_secret: "test-only" });
+  await chargeDeposit(session, { amount: 1, currency: "USD", originalAmount: 3700, originalCurrency: "UGX", token: "ctok_test123456" }, "https://example.com");
+  const call = fetch.mock.calls[0] as unknown as [string, RequestInit];
+  const sent = JSON.parse(String(call[1].body));
+  expect(sent.variant).toEqual({ currency: "usd", initial_price: 1, billing_type: "one_time" });
+  expect(sent.metadata.livra_amount).toBe("3700");
+  expect(sent.metadata.livra_currency).toBe("UGX");
 });

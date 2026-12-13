@@ -1,12 +1,37 @@
 rules_version = '2';
 // Publish these rules in Firebase Console -> Firestore Database -> Rules.
-// Only a future trusted admin backend may write financial ledger entries.
+// Financial ledger writes stay disabled for every browser-authenticated caller, including admins.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function owns(field) { return signedIn() && resource.data[field] == request.auth.uid; }
     function creates(field) { return signedIn() && request.resource.data[field] == request.auth.uid; }
     function sameOwner(field) { return owns(field) && creates(field); }
+    function callerEmail() { return request.auth.token.get('email', '').lower(); }
+    function mainAdmin() { return signedIn() && callerEmail() == 'nexusplatformafrica@gmail.com'; }
+    function validAdminRecord(d) {
+      return d.keys().hasAll(['uid', 'role', 'access', 'status'])
+        && d.keys().hasOnly(['uid', 'role', 'access', 'status'])
+        && d.uid is string
+        && d.role in ['Manager', 'Finance', 'Support', 'Viewer', 'Custom']
+        && d.status in ['invited', 'active', 'disabled']
+        && d.access is list
+        && d.access.size() <= 16
+        && d.access.hasOnly([
+          'overview:read', 'businesses:read', 'businesses:write', 'transactions:read', 'customers:read',
+          'utilities:read', 'cards:read', 'cards:write', 'settlements:read', 'settlements:write',
+          'verification:read', 'verification:write', 'community:read', 'community:write', 'settings:read', 'settings:write'
+        ])
+        && ((d.status == 'invited' && d.uid == '') || (d.status == 'active' && d.uid.size() > 0) || d.status == 'disabled');
+    }
+    function teamPermission(permission) {
+      let path = /databases/$(database)/documents/admin_team/$(callerEmail());
+      return signedIn() && exists(path) && validAdminRecord(get(path).data)
+        && get(path).data.status == 'active'
+        && get(path).data.uid == request.auth.uid
+        && permission in get(path).data.access;
+    }
+    function adminCan(permission) { return mainAdmin() || teamPermission(permission); }
     function pending(id) {
       return creates('user_id') && request.resource.data.id == id
         && request.resource.data.status == 'pending'
@@ -35,6 +60,47 @@ service cloud.firestore {
     function verified() {
       return signedIn() && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.verification_status == 'verified';
     }
+    function unverifiedProfile() {
+      return signedIn() && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.verification_status == 'unverified';
+    }
+    function settlementReview() {
+      return adminCan('settlements:write')
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewed_by', 'reviewed_at']);
+    }
+
+    match /admin_team/{email} {
+      allow get: if mainAdmin() || (signedIn() && email == callerEmail());
+      allow list: if mainAdmin();
+      allow create: if mainAdmin()
+        && email == email.lower()
+        && email.matches('^[^/@ ]+@[^/@ ]+[.][^/@ ]+$')
+        && email != 'nexusplatformafrica@gmail.com'
+        && validAdminRecord(request.resource.data)
+        && request.resource.data.status == 'invited'
+        && request.resource.data.uid == '';
+      allow update: if (
+        mainAdmin() && validAdminRecord(request.resource.data)
+        && request.resource.data.uid == resource.data.uid
+      ) || (
+        signedIn() && email == callerEmail()
+        && validAdminRecord(resource.data)
+        && resource.data.status == 'invited' && resource.data.uid == ''
+        && validAdminRecord(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'status'])
+      );
+      allow delete: if mainAdmin();
+    }
+    match /admin_settings/{id} {
+      allow read: if adminCan('settings:read');
+      allow create, update: if adminCan('settings:write')
+        && request.resource.data.keys().hasOnly(['channel_id', 'updated_by', 'updated_at'])
+        && request.resource.data.channel_id is string
+        && request.resource.data.updated_by == request.auth.uid;
+    }
     match /profiles/{uid} {
       allow read: if true;
       allow create: if signedIn() && uid == request.auth.uid
@@ -44,13 +110,16 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['id', 'phone'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['verification_status'])
           || (resource.data.verification_status == 'unverified' && request.resource.data.verification_status == 'pending'));
+      allow update: if adminCan('businesses:write')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['business_name', 'support_email', 'website']);
+      allow update: if adminCan('verification:write')
+        && resource.data.verification_status == 'pending'
+        && request.resource.data.verification_status in ['verified', 'unverified']
+        && get(/databases/$(database)/documents/verification_requests/$(uid)).data.status == 'submitted'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verification_status']);
     }
-    function unverifiedProfile() {
-      return signedIn() && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.verification_status == 'unverified';
-    }
-    // Verification answers and documents: private to the business, locked once submitted for review.
     match /verification_requests/{uid} {
-      allow read: if signedIn() && uid == request.auth.uid;
+      allow read: if (signedIn() && uid == request.auth.uid) || adminCan('verification:read');
       allow create, update: if signedIn() && uid == request.auth.uid
         && request.resource.data.user_id == uid
         && request.resource.data.status in ['draft', 'submitted']
@@ -58,7 +127,7 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /verification_files/{id} {
-      allow read: if owns('user_id');
+      allow read: if owns('user_id') || adminCan('verification:read');
       allow create, update: if creates('user_id')
         && request.resource.data.kind in ['registration', 'identity', 'address']
         && id == request.auth.uid + '_' + request.resource.data.kind
@@ -66,20 +135,21 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /deposit_requests/{id} {
-      allow get: if signedIn() && (!exists(/databases/$(database)/documents/deposit_requests/$(id)) || owns('user_id'));
-      allow list: if owns('user_id');
+      allow get: if adminCan('transactions:read') || (signedIn() && (!exists(/databases/$(database)/documents/deposit_requests/$(id)) || owns('user_id')));
+      allow list: if owns('user_id') || adminCan('transactions:read');
       allow create: if mobileRequest(id);
       allow update, delete: if false;
     }
     match /withdrawal_requests/{id} {
-      allow get: if signedIn() && (!exists(/databases/$(database)/documents/withdrawal_requests/$(id)) || owns('user_id'));
-      allow list: if owns('user_id');
+      allow get: if adminCan('transactions:read') || adminCan('settlements:read') || (signedIn() && (!exists(/databases/$(database)/documents/withdrawal_requests/$(id)) || owns('user_id')));
+      allow list: if owns('user_id') || adminCan('transactions:read') || adminCan('settlements:read');
       allow create: if (mobileRequest(id) || bankWithdrawal(id)) && verified();
-      allow update, delete: if false;
+      allow update: if settlementReview();
+      allow delete: if false;
     }
     match /settlement_requests/{id} {
-      allow get: if signedIn() && (!exists(/databases/$(database)/documents/settlement_requests/$(id)) || owns('user_id'));
-      allow list: if owns('user_id');
+      allow get: if adminCan('settlements:read') || (signedIn() && (!exists(/databases/$(database)/documents/settlement_requests/$(id)) || owns('user_id')));
+      allow list: if owns('user_id') || adminCan('settlements:read');
       allow create: if pending(id)
         && request.resource.data.keys().hasOnly(['id', 'user_id', 'account_type', 'holder', 'account', 'bank', 'swift', 'branch', 'branch_address', 'sort_code', 'country', 'currency', 'status', 'created_at'])
         && request.resource.data.account_type in ['local', 'cross-border']
@@ -93,20 +163,23 @@ service cloud.firestore {
         && request.resource.data.country is string && request.resource.data.country.size() >= 2
         && request.resource.data.currency.matches('^[A-Z]{3}$')
         && (request.resource.data.account_type != 'cross-border' || request.resource.data.currency in ['USD', 'EUR', 'GBP']);
-      allow update, delete: if false;
+      allow update: if settlementReview();
+      allow delete: if false;
     }
     match /transactions/{id} {
-      allow read: if owns('user_id');
+      allow read: if owns('user_id') || adminCan('transactions:read');
       allow create, update, delete: if false;
     }
     match /card_transfers/{id} {
-      allow read: if owns('user_id');
+      allow read: if owns('user_id') || adminCan('transactions:read');
       allow create, update, delete: if false;
     }
     match /payment_links/{id} {
       allow read: if true;
       allow create: if creates('user_id');
-      allow update: if sameOwner('user_id');
+      allow update: if sameOwner('user_id') || (adminCan('businesses:write')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+        && request.resource.data.active is bool);
       allow delete: if owns('user_id');
     }
     match /content_items/{id} {
@@ -122,13 +195,16 @@ service cloud.firestore {
       allow delete: if owns('user_id');
     }
     match /team_members/{id} {
-      allow read, delete: if owns('owner_id');
+      allow read: if owns('owner_id') || adminCan('businesses:read');
+      allow delete: if owns('owner_id');
       allow update: if sameOwner('owner_id');
       allow create: if creates('owner_id');
     }
-    // Explicit nonfinancial collections; never a wildcard owner write grant.
     match /{table}/{id} {
-      allow read, delete: if table in ['wallets', 'virtual_cards', 'bills', 'airtime_prices', 'api_keys', 'webhook_endpoints'] && owns('user_id');
+      allow read: if (table in ['wallets', 'virtual_cards', 'bills', 'airtime_prices', 'api_keys', 'webhook_endpoints'] && owns('user_id'))
+        || (table in ['wallets', 'virtual_cards'] && adminCan('cards:read'))
+        || (table in ['bills', 'airtime_prices'] && adminCan('utilities:read'));
+      allow delete: if table in ['wallets', 'virtual_cards', 'bills', 'airtime_prices', 'api_keys', 'webhook_endpoints'] && owns('user_id');
       allow update: if table in ['wallets', 'virtual_cards', 'bills', 'airtime_prices', 'api_keys', 'webhook_endpoints'] && sameOwner('user_id');
       allow create: if table in ['wallets', 'virtual_cards', 'bills', 'airtime_prices', 'api_keys', 'webhook_endpoints'] && creates('user_id');
     }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { convert } from "./payments";
 
 /** Public Whop account id the payment fields are scoped to (not a secret). */
 export const WHOP_ACCOUNT_ID = "biz_k2ByTZwELx3wJk";
@@ -7,6 +8,19 @@ export const WHOP_ACCOUNT_ID = "biz_k2ByTZwELx3wJk";
 export const WHOP_CURRENCIES = new Set("usd sgd inr aud brl cad dkk eur nok gbp sek chf hkd huf jpy mxn myr pln czk nzd aed cop ron thb bgn idr dop php try krw twd vnd pkr clp uyu ars zar dzd tnd mad kes kwd jod all xcd amd bsd bhd bob bam khr crc xof egp etb gmd ghs gtq gyd ils jmd mop mga mur mdl mnt nad ngn mkd omr pyg pen qar rwf sar rsd lkr tzs ttd uzs cny kzt awg hnl".split(" "));
 
 export const canChargeIn = (currency: string) => WHOP_CURRENCIES.has(currency.toLowerCase());
+
+function rounded(amount: number, currency: string): number {
+  const digits = new Intl.NumberFormat("en", { style: "currency", currency: currency.toUpperCase() }).resolvedOptions().maximumFractionDigits ?? 2;
+  return Number(amount.toFixed(digits));
+}
+
+/** The exact amount Whop must charge. Unsupported local currencies keep their
+ * displayed price but are charged at the app's shared USD conversion rate. */
+export function whopChargeQuote(amount: number, currency: string): { amount: number; currency: string; converted: boolean } {
+  const original = currency.toUpperCase();
+  if (canChargeIn(original)) return { amount: rounded(amount, original), currency: original, converted: false };
+  return { amount: rounded(convert(amount, original, "USD"), "USD"), currency: "USD", converted: true };
+}
 
 /** Amount in the currency's smallest unit, as the wallet sheet and card fields expect it. */
 export function minorUnits(amount: number, currency: string): number {
@@ -51,10 +65,28 @@ export function cardFundingError(direction: "topup" | "pullout", amount: number,
 }
 
 export const slugSchema = z.string().regex(/^[a-z0-9]{4,32}$/);
-export const chargeInput = z.object({ slug: slugSchema, token: z.string().regex(/^ctok_[A-Za-z0-9_]{6,80}$/), email: z.string().trim().email().max(120).optional() });
+export const chargeInput = z.object({
+  slug: slugSchema,
+  token: z.string().regex(/^ctok_[A-Za-z0-9_]{6,80}$/),
+  email: z.string().trim().email().max(120).optional(),
+  amount: z.number().positive().max(100000).optional(),
+  currency: z.string().length(3).refine(canChargeIn, "Whop does not accept this currency").optional(),
+});
 export const paymentIdSchema = z.string().regex(/^pay_[A-Za-z0-9]{6,40}$/);
 export const cardIdSchema = z.string().regex(/^icrd_[A-Za-z0-9]{6,40}$/);
 const money = z.number().positive().max(100000);
 export const issueCardInput = z.object({ label: z.string().trim().min(2).max(40), amount: z.number().nonnegative().max(100000).multipleOf(0.01), key: z.uuid() });
-export const depositChargeInput = z.object({ amount: money.multipleOf(0.01), currency: z.string().length(3).refine(canChargeIn, "Whop does not accept this currency"), token: chargeInput.shape.token, email: chargeInput.shape.email });
+export const depositChargeInput = z.object({
+  amount: money.multipleOf(0.01),
+  currency: z.string().length(3).refine(canChargeIn, "Whop does not accept this currency"),
+  token: chargeInput.shape.token,
+  email: chargeInput.shape.email,
+  originalAmount: z.number().positive().max(1_000_000_000_000).optional(),
+  originalCurrency: z.string().length(3).optional(),
+}).refine((v) => {
+  if (v.originalAmount === undefined && v.originalCurrency === undefined) return true;
+  if (v.originalAmount === undefined || v.originalCurrency === undefined) return false;
+  const quote = whopChargeQuote(v.originalAmount, v.originalCurrency);
+  return quote.amount === v.amount && quote.currency === v.currency.toUpperCase();
+}, "The converted charge does not match the original amount");
 export const fundCardInput = z.object({ id: cardIdSchema, direction: z.enum(["topup", "pullout"]), amount: money });

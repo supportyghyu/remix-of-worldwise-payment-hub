@@ -11,7 +11,7 @@ import { PaymentCheckoutSkeleton, WalletLoadingSkeleton } from "./skeletons";
 import { whopCategory } from "@/lib/whop-methods";
 
 type Outcome = { state: "paid" | "pending"; reference: string };
-type Props = { slug?: string; target?: "link" | "deposit"; title: string; amount: number; currency: string; payLabel: string; onDone: (o: Outcome) => void; onAttempt?: (active: boolean) => void; method?: string; allowedMethods?: string[] };
+type Props = { slug?: string; target?: "link" | "deposit"; title: string; amount: number; currency: string; originalAmount?: number; originalCurrency?: string; payLabel: string; onDone: (o: Outcome) => void; onAttempt?: (active: boolean) => void; method?: string; allowedMethods?: string[] };
 type Wallet = "apple_pay" | "google_pay";
 const WALLET_NAME: Record<Wallet, "Apple Pay" | "Google Pay"> = { apple_pay: "Apple Pay", google_pay: "Google Pay" };
 
@@ -29,7 +29,7 @@ export default function WhopCheckout(props: Props) {
   </WhopElements>;
 }
 
-function Form({ slug = "", target = "link", title, amount, currency, payLabel, onDone, onAttempt, method = "card", allowedMethods }: Props) {
+function Form({ slug = "", target = "link", title, amount, currency, originalAmount, originalCurrency, payLabel, onDone, onAttempt, method = "card", allowedMethods }: Props) {
   const wallet: Wallet | null = !allowedMethods && (method === "apple_pay" || method === "google_pay") ? method : null;
   const payments = usePayments();
   const whop = useWhop();
@@ -61,8 +61,8 @@ function Form({ slug = "", target = "link", title, amount, currency, payLabel, o
     attempt.current = { token, email };
     onAttempt?.(true);
     const payment = target === "deposit"
-      ? await chargeDeposit({ data: { amount, currency, token, ...(email ? { email } : {}) } })
-      : await chargeLink({ data: { slug, token, ...(email ? { email } : {}) } });
+      ? await chargeDeposit({ data: { amount, currency, token, ...(email ? { email } : {}), ...(originalAmount !== undefined && originalCurrency ? { originalAmount, originalCurrency } : {}) } })
+      : await chargeLink({ data: { slug, token, amount, currency, ...(email ? { email } : {}) } });
     if (payment.status !== "paid" && payment.clientSecret) {
       const step = await whop.payments.handleNextAction({ clientSecret: payment.clientSecret });
       if (step.redirected) return;

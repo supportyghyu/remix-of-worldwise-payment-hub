@@ -28,6 +28,7 @@ import { COUNTRIES, CURRENCIES, canMoveMoneyOut, RATES, filterTransactions, fmt,
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { ADMIN_EMAIL } from "@/lib/admin";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   validateSearch: z.object({ tab: z.string().optional(), action: z.string().optional(), type: z.string().optional(), status: z.string().optional(), from: z.string().optional(), to: z.string().optional(), cur: z.string().optional(), view: z.string().optional(), ucountry: z.string().optional(), utype: z.string().optional(), uprovider: z.string().optional(), card: z.string().optional(), folder: z.string().optional(), tx: z.string().optional(), req: z.string().optional(), payment: z.string().optional(), client_secret: z.string().optional() }),
@@ -273,6 +274,7 @@ function Dashboard() {
               <h1 className="flex min-w-0 items-center gap-1.5 text-lg font-semibold"><span className="truncate">{tab === "overview" ? business : (TABS.find((t) => t.id === tab)?.label ?? "Overview")}</span>{tab === "overview" && verified && <VerifiedBadge className="h-5 w-5" />}</h1>
             </div>
             <div className="flex items-center gap-2">
+              {p?.email?.toLowerCase() === ADMIN_EMAIL && <Link to="/admin" className="rounded-[6px] border border-border px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary">Admin</Link>}
               {tab === "balance" && <AddWallet />}
               {tab === "cards" && <IssueCard />}
               <button onClick={signOut} className="rounded-full p-2 text-muted-foreground md:hidden" aria-label="Sign out"><LogOut className="h-4 w-4" /></button>
@@ -394,15 +396,19 @@ function useBills() {
 const COUNTRY_OPTIONS: Option[] = COUNTRIES.map((c) => ({ value: c.code, label: c.name, hint: c.currency }));
 const TYPE_OPTIONS: Option[] = [{ value: "all", label: "All types" }, ...UTILITY_TYPES.map((t) => ({ value: t, label: t })), { value: "Other", label: "Other" }];
 
-function Utilities({ verified, country }: { verified: boolean; country: string }) {
-  const search = Route.useSearch();
-  const view = search.view ?? "overview";
+function Utilities({ country }: { verified: boolean; country: string }) {
   return (
     <div className="space-y-4">
-      <div className="flex gap-1 md:hidden">
-        {UTIL_VIEWS.map(([v, l]) => <Link key={v} to="/dashboard" search={{ tab: "utilities", view: v }} className={`rounded-full px-3 py-1.5 text-xs ${view === v ? "bg-primary text-primary-foreground" : "bg-card"}`}>{l}</Link>)}
+      <div className={card}><h2 className="font-semibold">Utilities</h2><p className="mt-1 text-sm text-muted-foreground">Utility payments are coming soon. No bill payment can be submitted yet.</p></div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {UTILITY_TYPES.map((utility) => {
+          const providers = utilitiesFor(country, utility);
+          return <section key={utility} className={card}>
+            <div className="flex items-center justify-between gap-3"><h3 className="flex items-center gap-2 font-semibold"><Zap className="h-4 w-4 text-primary" />{utility}</h3><span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground">Coming soon</span></div>
+            <p className="mt-3 text-sm text-muted-foreground">{providers.length ? providers.map((p) => p.provider).join(", ") : `No ${utility.toLowerCase()} providers listed for this country yet.`}</p>
+          </section>;
+        })}
       </div>
-      {view === "prices" ? <PriceList country={country} /> : view === "airtime" ? <Airtime verified={verified} country={country} /> : view === "create" ? <CreateBill country={country} /> : view === "history" ? <UtilityHistory /> : <UtilityOverview verified={verified} country={country} />}
     </div>
   );
 }

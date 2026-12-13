@@ -1,31 +1,36 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useSearch } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { WHOP_CURRENCIES, paymentIdSchema } from "@/lib/whop";
+import { COUNTRIES, CURRENCIES, fmt } from "@/lib/payments";
+import { WHOP_CURRENCIES, paymentIdSchema, whopChargeQuote } from "@/lib/whop";
 import { whopDepositState } from "@/lib/whop.functions";
-import { fmt } from "@/lib/payments";
 import { PawaPayMoney } from "./pawapay-payments";
 import { FormSkeleton } from "./skeletons";
 import { MethodGrid } from "./method-grid";
 import { useWhopMethods } from "@/lib/use-whop-methods";
-import { CATEGORY_LABELS, whopCategory } from "@/lib/whop-methods";
+import { CATEGORY_LABELS, whopCategory, type PaymentCategory } from "@/lib/whop-methods";
+import { ConversionNotice } from "./conversion-notice";
 const WhopCheckout = lazy(() => import("./whop-checkout"));
 const input = "mt-1 h-11 w-full rounded-[6px] border border-input bg-background px-3 text-sm outline-hidden focus:border-primary";
+const CURRENCY_OPTIONS = [...new Set([...CURRENCIES, ...[...WHOP_CURRENCIES].map((c) => c.toUpperCase())])].sort();
 
 export function DepositPayments({ country, verified }: { country: string; verified: boolean }) {
-  const [method, setMethod] = useState("mobile");
-  const [currency, setCurrency] = useState("USD");
+  const [method, setMethod] = useState<PaymentCategory>("mobile");
+  const [currency, setCurrency] = useState(COUNTRIES.find((c) => c.code === country)?.currency ?? "USD");
   const [amount, setAmount] = useState("");
   const [checkout, setCheckout] = useState<{ amount: number; currency: string } | null>(null);
   const [result, setResult] = useState<{ state: string; reference: string } | null>(null);
   const [error, setError] = useState("");
-  const methods = useWhopMethods(currency, Number(amount) > 0 ? Number(amount) : 1);
-  const categories = (["card", "mobile", "bank", "crypto"] as const).filter((c) => c === "mobile" || (c === method && (methods.isLoading || !!checkout || !!result)) || (methods.data ?? []).some((m) => whopCategory(m) === c));
+  const originalAmount = Number(amount) > 0 ? Number(amount) : 1;
+  const quote = whopChargeQuote(originalAmount, currency);
+  const methods = useWhopMethods(quote.currency, quote.amount);
+  const categories: PaymentCategory[] = ["card", "mobile", "bank", "crypto"];
   const selected = method;
   const allowed = (methods.data ?? []).filter((m) => whopCategory(m) === selected).map((m) => m.type);
-  const selector = <div className="mt-5"><p className="mb-3 text-sm font-semibold">Deposit payment method</p><MethodGrid compact label="Deposit payment method" value={selected} disabled={!!checkout || !!result} onChange={(v) => { if (!checkout && !result) setMethod(v); }} tiles={categories.map((c) => ({ id: c, label: CATEGORY_LABELS[c], hint: c === "mobile" ? "Available mobile networks" : `Available in ${currency}`, icon: c }))} /></div>;
+  const bankAvailable = country.toUpperCase() === "US" && allowed.length > 0;
+  const charge = checkout ? whopChargeQuote(checkout.amount, checkout.currency) : null;
+  const selector = <div className="mt-5"><p className="mb-3 text-sm font-semibold">Deposit payment method</p><MethodGrid compact label="Deposit payment method" value={selected} disabled={!!checkout || !!result} onChange={(v) => { if (!checkout && !result) setMethod(v as PaymentCategory); }} tiles={categories.map((c) => ({ id: c, label: CATEGORY_LABELS[c], hint: c === "mobile" ? "Available mobile networks" : c === "bank" && !bankAvailable ? "Coming soon in this country" : `Charged in ${quote.currency}`, icon: c }))} /></div>;
   const check = useServerFn(whopDepositState);
   const qc = useQueryClient();
   const search = useSearch({ from: "/_authenticated/dashboard" });
@@ -42,11 +47,13 @@ export function DepositPayments({ country, verified }: { country: string; verifi
       <h2 className="font-semibold">Deposit money</h2>
       {selector}
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-      {result ? <div className="mt-5 space-y-3"><h3 className="text-lg font-semibold">{result.state === "paid" ? "Deposit confirmed by Whop" : result.state === "failed" ? "Deposit failed" : "Deposit is being confirmed"}</h3><p className="break-all font-mono text-xs">Reference: {result.reference}</p>{result.state === "pending" && <button className="text-sm text-primary" onClick={() => check({ data: { id: result.reference } }).then((r) => { setResult(r); void qc.invalidateQueries({ queryKey: ["transactions"] }); void qc.invalidateQueries({ queryKey: ["real-cards"] }); }).catch((e: Error) => setError(e.message))}>Check deposit status</button>}<p className="text-sm text-muted-foreground">Only payments confirmed by Whop appear in your transactions and balance.</p></div>
-      : checkout ? <div className="mt-5"><p className="mb-4 text-xl font-semibold">{fmt(checkout.amount, checkout.currency)}</p><Suspense fallback={<FormSkeleton />}><WhopCheckout key={selected} method={selected} allowedMethods={allowed} target="deposit" title="Wallet deposit" amount={checkout.amount} currency={checkout.currency} payLabel={`Deposit ${fmt(checkout.amount, checkout.currency)}`} onDone={(r) => { setResult(r); void qc.invalidateQueries({ queryKey: ["transactions"] }); void qc.invalidateQueries({ queryKey: ["real-cards"] }); }} /></Suspense></div>
-      : <form className="mt-5 space-y-4" onSubmit={(e) => { e.preventDefault(); if (!(Number(amount) > 0)) { setError("Enter a positive deposit amount"); return; } if (methods.isLoading) { setError("Payment methods are loading. Please try again."); return; } if (!allowed.length) { setError("Choose a method available for this currency and amount."); return; } setError(""); setCheckout({ amount: Number(amount), currency }); }}>
-        <label className="block text-sm font-medium">Deposit currency<select aria-label="Deposit currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className={input}>{[...WHOP_CURRENCIES].map((c) => <option key={c} value={c.toUpperCase()}>{c.toUpperCase()}</option>)}</select></label>
+      {selected === "bank" && !bankAvailable ? <div role="status" className="mt-5 rounded-[8px] border border-border p-5 text-center"><h3 className="font-semibold">Bank deposits are coming soon</h3><p className="mt-1 text-sm text-muted-foreground">Bank checkout is not available in {COUNTRIES.find((c) => c.code === country)?.name ?? "this country"} yet. Choose Card, Mobile money or Crypto.</p></div>
+      : result ? <div className="mt-5 space-y-3"><h3 className="text-lg font-semibold">{result.state === "paid" ? "Deposit confirmed by Whop" : result.state === "failed" ? "Deposit failed" : "Deposit is being confirmed"}</h3><p className="break-all font-mono text-xs">Reference: {result.reference}</p>{result.state === "pending" && <button className="text-sm text-primary" onClick={() => check({ data: { id: result.reference } }).then((r) => { setResult(r); void qc.invalidateQueries({ queryKey: ["transactions"] }); void qc.invalidateQueries({ queryKey: ["real-cards"] }); }).catch((e: Error) => setError(e.message))}>Check deposit status</button>}<p className="text-sm text-muted-foreground">Only payments confirmed by Whop appear in your transactions and balance.</p></div>
+      : checkout && charge ? <div className="mt-5 space-y-4"><ConversionNotice amount={checkout.amount} currency={checkout.currency} chargeAmount={charge.amount} chargeCurrency={charge.currency} /><p className="text-xl font-semibold">{fmt(charge.amount, charge.currency)}</p><Suspense fallback={<FormSkeleton />}><WhopCheckout key={selected} method={selected} allowedMethods={allowed} target="deposit" title="Wallet deposit" amount={charge.amount} currency={charge.currency} originalAmount={checkout.amount} originalCurrency={checkout.currency} payLabel={`Deposit ${fmt(charge.amount, charge.currency)}`} onDone={(r) => { setResult(r); void qc.invalidateQueries({ queryKey: ["transactions"] }); void qc.invalidateQueries({ queryKey: ["real-cards"] }); }} /></Suspense></div>
+      : <form className="mt-5 space-y-4" onSubmit={(e) => { e.preventDefault(); if (!(Number(amount) > 0)) { setError("Enter a positive deposit amount"); return; } if (methods.isLoading) { setError("Payment methods are loading. Please try again."); return; } if (!allowed.length) { setError("Choose a method available for this amount."); return; } setError(""); setCheckout({ amount: Number(amount), currency }); }}>
+        <label className="block text-sm font-medium">Deposit currency<select aria-label="Deposit currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className={input}>{CURRENCY_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
         <label className="block text-sm font-medium">Deposit amount<input type="number" min="0.01" step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} className={input} /></label>
+        {quote.converted && <ConversionNotice amount={originalAmount} currency={currency} chargeAmount={quote.amount} chargeCurrency={quote.currency} />}
         <button className="h-11 w-full rounded-full bg-primary font-semibold text-primary-foreground">Continue to payment</button>
       </form>}
     </section><aside className="rounded-xl bg-card p-5"><h2 className="font-semibold">Secure deposit</h2><p className="mt-3 text-sm text-muted-foreground">Pay right here — you won't leave Livra Payment. Apple Pay and Google Pay work on devices that support them.</p><p className="mt-3 text-sm text-muted-foreground">Card and bank details are entered in secure fields and are never stored by Livra Payment.</p></aside></div>}

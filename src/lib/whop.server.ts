@@ -1,5 +1,5 @@
 import { firebaseConfig } from "./firebase-config";
-import { WHOP_ACCOUNT_ID, availableForCards, canChargeIn, cardBalance, cardFundingError, CARD_BASE, ownsWhopCard, whopCardLabel, whopCardName, whopMethodLabel, type CardMoney } from "./whop";
+import { WHOP_ACCOUNT_ID, availableForCards, canChargeIn, cardBalance, cardFundingError, CARD_BASE, ownsWhopCard, whopCardLabel, whopCardName, whopChargeQuote, whopMethodLabel, type CardMoney } from "./whop";
 
 type Json = Record<string, unknown>;
 type Session = { uid: string; token: string };
@@ -30,6 +30,8 @@ async function whop(path: string, init: { method?: string; body?: Json; idem?: s
   }
   return text ? (JSON.parse(text) as Json) : {};
 }
+/** Admin-only provider calls; every caller must be authorized before using this. */
+export const adminWhop = whop;
 
 const docs = () => `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 type Value = { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean };
@@ -52,18 +54,19 @@ export async function publicLink(slug: string) {
 }
 
 /** Charges the link's own price with the buyer's one-time token. The result is not proof of payment. */
-export async function chargeLink(v: { slug: string; token: string; email?: string | undefined }, origin: string | undefined) {
+export async function chargeLink(v: { slug: string; token: string; email?: string | undefined; amount?: number | undefined; currency?: string | undefined }, origin: string | undefined) {
   const link = await publicLink(v.slug);
-  if (!canChargeIn(link.currency)) throw new Error(`Whop payments are not available in ${link.currency.toUpperCase()}`);
+  const quote = whopChargeQuote(link.amount, link.currency);
+  if (v.amount !== quote.amount || v.currency?.toUpperCase() !== quote.currency) throw new Error("The payment amount or converted currency does not match this link");
   const p = await whop("/payments", {
     method: "POST", idem: v.token,
     body: {
       account_id: WHOP_ACCOUNT_ID,
-      variant: { currency: link.currency, initial_price: link.amount, billing_type: "one_time" },
+      variant: { currency: quote.currency.toLowerCase(), initial_price: quote.amount, billing_type: "one_time" },
       confirmation_token: v.token,
       ...(v.email ? { email: v.email } : {}),
       ...(origin?.startsWith("https://") ? { return_url: `${origin}/pay/${v.slug}` } : {}),
-      metadata: { livra_slug: v.slug, livra_link: link.id, livra_owner: link.owner, livra_title: link.title.slice(0, 80) },
+      metadata: { livra_slug: v.slug, livra_link: link.id, livra_owner: link.owner, livra_title: link.title.slice(0, 80), livra_amount: String(link.amount), livra_currency: link.currency.toUpperCase(), livra_charge_amount: String(quote.amount), livra_charge_currency: quote.currency },
     },
   });
   return { id: String(p["id"]), status: String(p["status"]), clientSecret: String(p["client_secret"] ?? "") };
@@ -82,15 +85,18 @@ export async function linkPaymentState(slug: string, id: string) {
 
 /** An account holder chooses their own deposit amount; Whop stores the payment.
  * No browser write can create wallet credit. Status is checked with Whop. */
-export async function chargeDeposit(s: Session, v: { amount: number; currency: string; token: string; email?: string | undefined }, origin: string | undefined) {
+export async function chargeDeposit(s: Session, v: { amount: number; currency: string; token: string; email?: string | undefined; originalAmount?: number | undefined; originalCurrency?: string | undefined }, origin: string | undefined) {
   if (!canChargeIn(v.currency) || !(v.amount > 0)) throw new Error("Choose an accepted currency and a positive deposit amount");
+  const originalAmount = v.originalAmount ?? v.amount, originalCurrency = (v.originalCurrency ?? v.currency).toUpperCase();
+  const quote = whopChargeQuote(originalAmount, originalCurrency);
+  if (quote.amount !== v.amount || quote.currency !== v.currency.toUpperCase()) throw new Error("The converted charge does not match the original deposit");
   const p = await whop("/payments", { method: "POST", idem: v.token, body: {
     account_id: WHOP_ACCOUNT_ID,
-    variant: { currency: v.currency.toLowerCase(), initial_price: v.amount, billing_type: "one_time" },
+    variant: { currency: quote.currency.toLowerCase(), initial_price: quote.amount, billing_type: "one_time" },
     confirmation_token: v.token,
     ...(v.email ? { email: v.email } : {}),
     ...(origin?.startsWith("https://") ? { return_url: `${origin}/dashboard?tab=deposit` } : {}),
-    metadata: { livra_owner: s.uid, livra_kind: "deposit", livra_title: "Wallet deposit", livra_amount: String(v.amount), livra_currency: v.currency.toUpperCase() },
+    metadata: { livra_owner: s.uid, livra_kind: "deposit", livra_title: "Wallet deposit", livra_amount: String(originalAmount), livra_currency: originalCurrency, livra_charge_amount: String(quote.amount), livra_charge_currency: quote.currency },
   } });
   return { id: String(p["id"]), status: String(p["status"]), clientSecret: String(p["client_secret"] ?? "") };
 }

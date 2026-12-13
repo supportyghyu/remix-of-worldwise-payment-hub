@@ -91,12 +91,14 @@
 - [ ] Verify signed-in desktop and phone layouts (requires an available Firebase session).
 
 # Universal payment methods and utilities
-- [ ] Keep Card and Crypto available for every country with local-price/USD conversion.
-- [ ] Keep Bank visible and show Coming soon where unsupported.
-- [ ] Mark every utility Coming soon and center the payment-page graphic logo.
+- [x] Keep Card and Crypto available for every country with local-price/USD conversion.
+- [x] Keep Bank visible and show Coming soon where unsupported.
+- [x] Mark every utility Coming soon and center the payment-page graphic logo.
 
 # Full administration
-- [ ] Protect admin and team permissions server-side for nexusplatformafrica@gmail.com.
-- [ ] Add provider balances, business/customer/transaction management and detailed business pages.
-- [ ] Add utilities, cards, settlements, settings, team roles and real Whop community chat.
-- [ ] Test permissions, conversion rules and admin/payment screens without moving money.
+- [x] Protect admin and team permissions server-side for nexusplatformafrica@gmail.com.
+- [x] Add provider balances, business/customer/transaction management and detailed business pages.
+- [x] Add utilities, cards, settlements, settings, team roles and real Whop community chat.
+- [x] Test permissions, conversion rules and public payment screens without moving money.
+- [ ] Publish the updated Firebase rules (owner action in Firebase Console).
+- [ ] Verify signed-in admin screens and real Whop chat (requires an available Firebase session and chat-enabled channel).

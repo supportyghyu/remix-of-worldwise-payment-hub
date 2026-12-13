@@ -83,7 +83,7 @@ function PayPage() {
             <span className={`${pill} -bottom-10 right-6 w-72 bg-primary-foreground/10`} />
             <span className={`${pill} -bottom-16 -right-20 w-72 bg-primary/60`} />
           </div>
-          <Logo framed className="relative self-start" />
+          <Logo framed className="relative self-center" />
           <div className="relative w-full max-w-md lg:mx-auto lg:my-auto">
             <p className="flex items-center gap-1.5 text-sm font-medium text-primary-foreground/80">Pay <span className="font-semibold text-primary-foreground">{link.business}</span>{link.verified && <VerifiedBadge className="h-4 w-4" />}</p>
             <p className="mt-1 break-words text-3xl font-extrabold tracking-tight lg:mt-3 lg:text-5xl">{price}</p>
@@ -107,9 +107,9 @@ function PayPage() {
             {result ? <Outcome result={result} price={price} business={link.business} files={files} slug={slug} /> : (
               <>
                 <h1 className="text-xl font-semibold">Choose how to pay</h1>
-                <p className="mb-6 mt-1 text-sm text-muted-foreground">Available methods match your payment currency.</p>
+                <p className="mb-6 mt-1 text-sm text-muted-foreground">Local prices stay visible; Card and Crypto use USD conversion when needed.</p>
                 <Suspense fallback={<FormSkeleton />}>
-                  <PaymentLinkCheckout slug={slug} title={link.title} amount={link.amount} currency={link.currency} payLabel={`Pay ${price}`} onReference={(id) => { setResult({ state: "checking", reference: id }); navigate({ to: "/pay/$slug", params: { slug }, search: { mobile: id }, replace: true }); }} onDone={(o) => setResult(o)} />
+                  <PaymentLinkCheckout slug={slug} title={link.title} amount={link.amount} currency={link.currency} country={link.country ?? ""} payLabel={`Pay ${price}`} onReference={(id) => { setResult({ state: "checking", reference: id }); navigate({ to: "/pay/$slug", params: { slug }, search: { mobile: id }, replace: true }); }} onDone={(o) => setResult(o)} />
                 </Suspense>
               </>
             )}
