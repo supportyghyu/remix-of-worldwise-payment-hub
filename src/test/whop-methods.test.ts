@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { offeredWhopMethods, whopCategory, type WhopMethod } from "@/lib/whop-methods";
+const card: WhopMethod = { type: "card", display_name: "Card", category: "card", display_category: "card", listed: true, abstract: false, supports_fresh_collection: true, allowed_checkout_surfaces: ["external_checkout"], currencies: { usd: { min_amount: 50, max_amount: 100000 } } };
+describe("real Whop payment categories", () => {
+  it("places Apple Pay and Google Pay under Card using provider display categories", () => {
+    for (const type of ["apple_pay", "google_pay"]) expect(whopCategory({ ...card, type, category: "wallet" })).toBe("card");
+  });
+  it("keeps bank and crypto separate from Card", () => {
+    expect(whopCategory({ ...card, type: "us_bank_account", category: "bank_debit", display_category: "bank" })).toBe("bank");
+    expect(whopCategory({ ...card, type: "crypto", category: "crypto", display_category: "crypto" })).toBe("crypto");
+  });
+  it("offers only currency and amount eligible methods", () => {
+    expect(offeredWhopMethods([card], "USD", 10)).toEqual([card]);
+    expect(offeredWhopMethods([card], "UGX", 10)).toEqual([]);
+    expect(offeredWhopMethods([card], "USD", 0.49)).toEqual([]);
+    expect(offeredWhopMethods([card], "USD", 1000.01)).toEqual([]);
+  });
+  it("never advertises unlisted, abstract, in-app-only or non-collectable methods", () => {
+    expect(offeredWhopMethods([{ ...card, listed: false }, { ...card, abstract: true }, { ...card, supports_fresh_collection: false }, { ...card, allowed_checkout_surfaces: ["in_app_checkout"] }], "USD", 10)).toEqual([]);
+  });
+});

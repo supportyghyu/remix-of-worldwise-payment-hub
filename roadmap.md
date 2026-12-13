@@ -1,4 +1,8 @@
 # Developer, team and settings
+# Currency-specific payment category layout
+- [x] Replace competing payment selectors with top-level categories and provider-owned choices.
+- [x] Check live method filtering and category switching without charging money.
+
 - [x] Developer: pre-created API key with confirmed rotate, webhooks, API docs page.
 - [x] Settings: business profile with logo, team with roles and access, security, verification.
 - [x] Sidebar account box, "Welcome back" header, sandbox wording removed, withdraw asks for verification on submit.

@@ -4,6 +4,7 @@ import { depositChargeInput, WHOP_ACCOUNT_ID } from "@/lib/whop";
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 const session = { uid: "depositor", token: "test-session" };
 function setup(body: unknown) {
+  vi.stubEnv("WHOP_API_KEY", "");
   vi.stubEnv("UDC_WHOP_API_KEY", "test-connection"); vi.stubEnv("LOVABLE_API_KEY", "test-gateway");
   const fetch = vi.fn(async () => new Response(JSON.stringify(body), { status: 200 }));
   vi.stubGlobal("fetch", fetch); return fetch;

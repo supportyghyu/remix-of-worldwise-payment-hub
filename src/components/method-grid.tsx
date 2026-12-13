@@ -1,9 +1,10 @@
-import { CreditCard, Landmark, Smartphone } from "lucide-react";
+import { CreditCard, Landmark, Smartphone, Bitcoin, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 
-export type MethodTile = { id: string; label: string; hint: string; logo?: string | undefined; icon?: "card" | "bank" | "mobile" | "apple" | "google" };
+export type MethodTile = { id: string; label: string; hint: string; logo?: string | undefined; icon?: "card" | "bank" | "mobile" | "apple" | "google" | "crypto" | "other" };
 const glyph: Record<string, ReactNode> = {
   card: <CreditCard className="h-5 w-5" />, bank: <Landmark className="h-5 w-5" />, mobile: <Smartphone className="h-5 w-5" />,
+  crypto: <Bitcoin className="h-5 w-5" />, other: <Wallet className="h-5 w-5" />,
   apple: <span className="text-sm font-bold leading-5"> Pay</span>, google: <span className="text-base font-bold leading-5 text-[#4285F4]">G</span>,
 };
 /** Whop-supplied methods every currency it charges in gets, shown first. */
