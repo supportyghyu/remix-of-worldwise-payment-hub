@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "6a98ce47-c559-4be1-b55f-afc009c2da05",
-  "project_id": "57010edb-8874-4510-a92b-326a78d1c7bd",
-  "url": "/__l5e/assets-v1/6a98ce47-c559-4be1-b55f-afc009c2da05/zamtel.png",
-  "r2_key": "a/v1/57010edb-8874-4510-a92b-326a78d1c7bd/6a98ce47-c559-4be1-b55f-afc009c2da05/zamtel.png",
-  "original_filename": "zamtel.png",
-  "size": 7936,
   "content_type": "image/png",
-  "created_at": "2026-12-13T15:52:11Z"
+  "created_at": "2026-12-13T15:52:11Z",
+  "original_filename": "zamtel.png",
+  "project_id": "e7d9d2c7-3f47-4970-beca-12ffc00c445b",
+  "r2_key": "a/v1/e7d9d2c7-3f47-4970-beca-12ffc00c445b/6a98ce47-c559-4be1-b55f-afc009c2da05/zamtel.png",
+  "size": 7936,
+  "url": "/__l5e/assets-v1/6a98ce47-c559-4be1-b55f-afc009c2da05/zamtel.png",
+  "version": 1
 }
