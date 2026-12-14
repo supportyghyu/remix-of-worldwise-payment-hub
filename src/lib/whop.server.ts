@@ -9,7 +9,7 @@ async function whop(path: string, init: { method?: string; body?: Json; idem?: s
   // Direct key (WHOP_API_KEY, server env only) wins; otherwise the Lovable connector is used.
   const direct = process.env["WHOP_API_KEY"];
   const key = process.env["UDC_WHOP_API_KEY"], gateway = process.env["LOVABLE_API_KEY"];
-  if (!direct && (!key || !gateway)) throw new Error("Whop is not connected yet.");
+  if (!direct && (!key || !gateway)) throw new Error("Card payments are not connected yet.");
   const base = direct ? "https://api.whop.com/api/v1" : "https://connector-gateway.lovable.dev/udc_whop";
   const auth: Record<string, string> = direct ? { Authorization: `Bearer ${direct}` } : { Authorization: `Bearer ${gateway}`, "X-Connection-Api-Key": key! };
   let res: Response;
@@ -20,7 +20,7 @@ async function whop(path: string, init: { method?: string; body?: Json; idem?: s
       ...(init.body ? { body: JSON.stringify(init.body) } : {}),
       signal: AbortSignal.timeout(25000),
     });
-  } catch { throw new Error("Whop did not respond. Retry the unchanged request so its original reference is reused."); }
+  } catch { throw new Error("The payment service did not respond. Retry the unchanged request so its original reference is reused."); }
   const text = await res.text();
   if (!res.ok) {
     console.error(`Whop request failed [${res.status}] ${init.method ?? "GET"} ${path.split("?")[0]}: ${text.slice(0, 600)}`);
@@ -219,11 +219,11 @@ export async function issueCard(s: Session, v: { label: string; amount: number; 
   if (existing) return { ...view(existing.card, existing.money), holder: null };
   if (v.amount > before.available) throw new Error("Not enough funds in your balance for this top up");
   const owner = ((await whop("/accounts/me")) as { owner?: { id?: string; name?: string } }).owner;
-  if (!owner?.id) throw new Error("Card issuing is not set up on the Whop account.");
+  if (!owner?.id) throw new Error("Card issuing is not set up yet.");
   // Whop needs at least $1; that base is covered by the platform, the rest is the user's top up.
   const limit = Math.round((CARD_BASE + v.amount) * 100) / 100;
   const c = (await whop("/cards", { method: "POST", idem: v.key, body: { account_id: WHOP_ACCOUNT_ID, assigned_user_id: owner.id, name, spend_limit: limit, spend_limit_frequency: "one_time" } })) as unknown as Card;
-  if (!c.id) throw new Error("Whop is still reviewing card issuing for this account. Try again later.");
+  if (!c.id) throw new Error("Card issuing is still under review for this account. Try again later.");
   if (v.amount > 0 && (await wallet(s)).overdrawn) {
     await whop(`/cards/${c.id}`, { method: "PATCH", body: { account_id: WHOP_ACCOUNT_ID, spend_limit: CARD_BASE, spend_limit_frequency: "one_time" } });
     throw new Error("Not enough funds in your balance. The card was created without the top up.");

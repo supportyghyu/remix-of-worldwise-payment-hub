@@ -107,3 +107,9 @@
 - [x] Test permissions, conversion rules and public payment screens without moving money.
 - [ ] Publish the updated Firebase rules (owner action in Firebase Console).
 - [ ] Verify signed-in admin screens and real Whop chat (requires an available Firebase session and chat-enabled channel).
+
+# Public website
+- [x] Full-width layout, dropdown header (Solutions, Coverage, Pricing, Company, Developers), footer and a page for every menu item.
+- [x] Real card picture, POS machines, and no other payment company names in customer-facing wording.
+- [ ] Real fee numbers on the Pricing pages (waits on the owner's fees).
+- [ ] Customer contact email and phone (waits on the owner; admin email shown meanwhile).

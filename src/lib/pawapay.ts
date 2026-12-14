@@ -98,7 +98,7 @@ export function paymentOptions(config: Configuration, operation: Operation): Pay
             status: op.status ?? "OPERATIONAL",
             authType: op.authType ?? "PROVIDER_AUTH",
             prompt: op.pinPrompt ?? "AUTOMATIC",
-            merchantName: p.nameDisplayedToCustomer ?? "pawaPay",
+            merchantName: p.nameDisplayedToCustomer ?? "Livra Payment",
             instructions: instructions.success
               ? [
                   ...new Set(

@@ -8,7 +8,7 @@ function catalogueQuery(currency: string) {
     queryFn: async ({ signal }: { signal: AbortSignal }) => {
       const query = new URLSearchParams({ account_id: WHOP_ACCOUNT_ID, currency: currency.toLowerCase(), surface: "external_checkout" });
       const response = await fetch(`https://api.whop.com/api/v1/payment_method_types?${query}`, { signal });
-      if (!response.ok) throw new Error("Whop payment methods could not be loaded.");
+      if (!response.ok) throw new Error("Payment methods could not be loaded.");
       return whopMethodCatalogue.parse(await response.json()).data;
     },
   };

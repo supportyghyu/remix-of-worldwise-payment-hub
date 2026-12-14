@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as GroupIndexRouteImport } from './routes/$group.index'
+import { Route as GroupSlugRouteImport } from './routes/$group.$slug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as PaySlugRouteImport } from './routes/pay.$slug'
@@ -36,6 +38,16 @@ const DocsRoute = DocsRouteImport.update({
   path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GroupIndexRoute = GroupIndexRouteImport.update({
+  id: '/$group/',
+  path: '/$group/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupSlugRoute = GroupSlugRouteImport.update({
+  id: '/$group/$slug',
+  path: '/$group/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -56,17 +68,21 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/docs': typeof DocsRoute
+  '/$group/$slug': typeof GroupSlugRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/pay/$slug': typeof PaySlugRoute
+  '/$group/': typeof GroupIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/docs': typeof DocsRoute
+  '/$group/$slug': typeof GroupSlugRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/pay/$slug': typeof PaySlugRoute
+  '/$group': typeof GroupIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -74,24 +90,44 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/docs': typeof DocsRoute
+  '/$group/$slug': typeof GroupSlugRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/pay/$slug': typeof PaySlugRoute
+  '/$group/': typeof GroupIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/docs' | '/admin' | '/dashboard' | '/pay/$slug'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/docs'
+    | '/$group/$slug'
+    | '/admin'
+    | '/dashboard'
+    | '/pay/$slug'
+    | '/$group/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/docs' | '/admin' | '/dashboard' | '/pay/$slug'
+  to:
+    | '/'
+    | '/auth'
+    | '/docs'
+    | '/$group/$slug'
+    | '/admin'
+    | '/dashboard'
+    | '/pay/$slug'
+    | '/$group'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/docs'
+    | '/$group/$slug'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/pay/$slug'
+    | '/$group/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -99,7 +135,9 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   DocsRoute: typeof DocsRoute
+  GroupSlugRoute: typeof GroupSlugRoute
   PaySlugRoute: typeof PaySlugRoute
+  GroupIndexRoute: typeof GroupIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -130,6 +168,20 @@ declare module '@tanstack/react-router' {
       path: '/docs'
       fullPath: '/docs'
       preLoaderRoute: typeof DocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$group/': {
+      id: '/$group/'
+      path: '/$group'
+      fullPath: '/$group/'
+      preLoaderRoute: typeof GroupIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$group/$slug': {
+      id: '/$group/$slug'
+      path: '/$group/$slug'
+      fullPath: '/$group/$slug'
+      preLoaderRoute: typeof GroupSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -174,7 +226,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   DocsRoute: DocsRoute,
+  GroupSlugRoute: GroupSlugRoute,
   PaySlugRoute: PaySlugRoute,
+  GroupIndexRoute: GroupIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

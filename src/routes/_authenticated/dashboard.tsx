@@ -959,7 +959,7 @@ function IssueCard() {
       return issue({ data: { ...v, key } });
     },
     onSuccess: async (issued) => {
-      toast.success(issued.issued ? "Real card issued" : "Whop is preparing your card");
+      toast.success(issued.issued ? "Real card issued" : "Your card is being prepared");
       setOpen(false); setKey(""); setLabel(""); setAmount("");
       await Promise.all([qc.invalidateQueries({ queryKey: ["cards"] }), qc.invalidateQueries({ queryKey: ["real-cards"] })]);
       navigate({ to: "/dashboard", search: { tab: "cards", view: "details", card: issued.id } });
@@ -971,7 +971,7 @@ function IssueCard() {
       <Button onClick={() => { if (!key) setKey(crypto.randomUUID()); setOpen(true); }} className="rounded-full"><Plus className="h-4 w-4" />Issue card</Button>
       <Dialog open={open} onOpenChange={(o) => { if (!create.isPending) setOpen(o); }}>
         <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-[8px] sm:max-w-md">
-          <DialogHeader><DialogTitle>Issue a card</DialogTitle><DialogDescription>Create a new real Whop card, with its own number. The card is created active. Optionally top it up now from your balance; any currency is converted to USD.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>Issue a card</DialogTitle><DialogDescription>Create a new real Livra card, with its own number. The card is created active. Optionally top it up now from your balance; any currency is converted to USD.</DialogDescription></DialogHeader>
           <form className="space-y-3" onSubmit={(e) => {
             e.preventDefault();
             const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -985,7 +985,7 @@ function IssueCard() {
             <p className="text-sm text-muted-foreground">Available to load (all balances in USD) {real.isLoading ? "…" : <span className="font-semibold text-foreground">{fmt(available, "USD")}</span>}</p>
             {real.error && <p role="alert" className="text-sm text-destructive">{real.error instanceof Error ? real.error.message : "Unable to check your balance."}</p>}
             {create.error && <p role="alert" className="text-sm text-destructive">{create.error.message}</p>}
-            <p className="text-xs text-muted-foreground">Issued under the platform owner’s Whop identity. Whop may review issuance before providing card information.</p>
+            <p className="text-xs text-muted-foreground">Card issuing may be reviewed before the card information is provided.</p>
             <Button type="submit" disabled={create.isPending || real.isLoading || !!real.error} className="w-full rounded-[6px]">{create.isPending ? "Issuing…" : "Issue card"}</Button>
           </form>
         </DialogContent>
@@ -1029,7 +1029,7 @@ function CardsOverview() {
       </div>
       <div className={card}>
         <div className="flex items-center justify-between"><h2 className="font-semibold">Recent cards</h2><Link to="/dashboard" search={{ tab: "cards", view: "list" }} className="text-sm text-primary">View all</Link></div>
-        {q.isLoading ? <TableSkeleton /> : q.error ? <p role="alert" className="mt-3 text-sm text-destructive">{q.error instanceof Error ? q.error.message : "Unable to load Whop cards."}</p> : <CardRows list={list.slice(-5).reverse()} />}
+        {q.isLoading ? <TableSkeleton /> : q.error ? <p role="alert" className="mt-3 text-sm text-destructive">{q.error instanceof Error ? q.error.message : "Unable to load cards."}</p> : <CardRows list={list.slice(-5).reverse()} />}
             </div>
     </div>
   );
@@ -1037,7 +1037,7 @@ function CardsOverview() {
 
 function CardList() {
   const q = useCards();
-  return <div className={card}><h2 className="font-semibold">All cards</h2><div className="mt-2">{q.isLoading ? <TableSkeleton /> : q.error ? <p role="alert" className="text-sm text-destructive">{q.error instanceof Error ? q.error.message : "Unable to load Whop cards."}</p> : <CardRows list={q.data ?? []} />}</div></div>;
+  return <div className={card}><h2 className="font-semibold">All cards</h2><div className="mt-2">{q.isLoading ? <TableSkeleton /> : q.error ? <p role="alert" className="text-sm text-destructive">{q.error instanceof Error ? q.error.message : "Unable to load cards."}</p> : <CardRows list={q.data ?? []} />}</div></div>;
 }
 
 function CardDetails({ id }: { id: string }) {
@@ -1074,7 +1074,7 @@ function CardDetails({ id }: { id: string }) {
     onError: (e: Error) => toast.error(e.message),
   });
   if (q.isLoading) return <div className={card + " max-w-3xl"}><DetailsSkeleton /></div>;
-  if (q.error) return <p role="alert" className={card + " text-sm text-destructive"}>{q.error instanceof Error ? q.error.message : "Unable to load your Whop cards."}</p>;
+  if (q.error) return <p role="alert" className={card + " text-sm text-destructive"}>{q.error instanceof Error ? q.error.message : "Unable to load your cards."}</p>;
   if (!c) return <p className={card + " text-sm"}>Card not found. <Link to="/dashboard" search={{ tab: "cards", view: "list" }} className="text-primary underline">Back to cards</Link></p>;
   const r = real.data;
   const holder = profile.data?.business_name || profile.data?.full_name || c.holder_name;
@@ -1092,7 +1092,7 @@ function CardDetails({ id }: { id: string }) {
           <div><p className="text-xs text-muted-foreground">Spend limit</p><p className="mt-1 text-xl font-semibold">{r ? fmt(r.loaded, "USD") : "—"}</p></div>
           <div><p className="text-xs text-muted-foreground">Balance</p><p className="mt-1 text-xl font-semibold">{r ? fmt(r.balance, "USD") : "—"}</p><p className="mt-1 text-[10px] text-muted-foreground">Limit minus pending and completed purchases</p></div>
         </div>
-        {r && !r.issued && <p className="text-sm text-muted-foreground">Whop status: {r.status}. Card information appears only after Whop issues the card.</p>}
+        {r && !r.issued && <p className="text-sm text-muted-foreground">Status: {r.status}. Card information appears once the card is issued.</p>}
         {!whopId ? <p className={card + " text-sm text-muted-foreground"}>This card was made before real cards were available and cannot be used to pay. Issue a new card to get a real one.</p>
           : real.isLoading ? <div className="py-4"><DetailsSkeleton /></div>
           : !r ? <p className="py-4 text-sm text-destructive">{real.error instanceof Error ? real.error.message : "Unable to load this card."}</p>

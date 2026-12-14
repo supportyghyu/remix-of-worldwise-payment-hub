@@ -40,7 +40,7 @@ export function PaymentLinkCheckout(props: Props) {
   const bankAvailable = allowed.length > 0;
   const range = selected && selected !== "mobile" ? methodAmountRange(methodCatalogue.data ?? [], selected, quote.currency) : { min: null, max: null };
   const unavailable = selected && range.min !== null && quote.amount < range.min
-    ? `${CATEGORY_LABELS[selected]} starts at ${fmt(range.min, quote.currency)} for this payment. This link is below the provider minimum; choose another method or ask the business to update the amount.`
+    ? `${CATEGORY_LABELS[selected]} starts at ${fmt(range.min, quote.currency)} ${quote.currency} for this payment. This link is below the provider minimum; choose another method or ask the business to update the amount.`
     : selected && range.max !== null && quote.amount > range.max
       ? `${CATEGORY_LABELS[selected]} is available up to ${fmt(range.max, quote.currency)} for this payment. Choose another method or ask the business to update the amount.`
       : "This payment method is not available for this currency and amount. Choose another method.";
@@ -48,7 +48,7 @@ export function PaymentLinkCheckout(props: Props) {
   if (!categories.length) return <p role="status" className="rounded-[8px] bg-muted p-4 text-sm text-muted-foreground">No real payment method is enabled for this link's currency. Ask the business to enable Card, Bank or Crypto.</p>;
   return <div className="space-y-5">
     <MethodGrid compact label="Payment category" value={selected} onChange={(id) => { const c = categories.find((c) => c === id); if (c && !locked) setPicked(c); }} disabled={locked} tiles={categories.map((c) => ({ id: c, label: CATEGORY_LABELS[c], hint: c === "card" ? "Card & supported wallets" : c === "mobile" ? "Available networks" : c === "bank" && !bankAvailable ? "Coming soon in this country" : `Available in ${quote.currency}`, icon: c }))} />
-    {whop.isError && <p role="alert" className="text-xs text-destructive">Whop payment methods could not be loaded. <button type="button" className="underline" onClick={() => void whop.refetch()}>Try again</button></p>}
+    {whop.isError && <p role="alert" className="text-xs text-destructive">Payment methods could not be loaded. <button type="button" className="underline" onClick={() => void whop.refetch()}>Try again</button></p>}
     {catalogue.isError && <p role="alert" className="text-xs text-destructive">Mobile-money networks could not be loaded. <button type="button" className="underline" onClick={() => void catalogue.refetch()}>Try again</button></p>}
     {selected !== "mobile" && <ConversionNotice amount={props.amount} currency={props.currency} chargeAmount={quote.amount} chargeCurrency={quote.currency} />}
     {selected === "bank" && !bankAvailable ? <div role="status" className="rounded-[8px] border border-border bg-card p-5 text-center"><h2 className="font-semibold">Bank payments are coming soon</h2><p className="mt-1 text-sm text-muted-foreground">Bank checkout is not available for this business's country yet. Choose Card, Mobile money or Crypto.</p></div>
@@ -86,7 +86,7 @@ function MobileLinkCheckout({ option, onAttempt, ...props }: Props & { option: P
     {option.authType === "PREAUTH" && <label className="block text-sm font-medium">Pre-authorisation code<input name="code" required disabled={!!draft} className={input} /></label>}
     {!active && <label className="flex items-start gap-2 text-sm"><input type="checkbox" required className="mt-1" />I approve this {props.amount} {props.currency} mobile-money payment.</label>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {active ? <div className="space-y-3 rounded-lg bg-muted p-4"><p className="text-sm">{status.data?.state === "failed" ? status.data.message : "Approve the payment on your phone. We will confirm it with pawaPay."}</p><p className="break-all font-mono text-xs">Reference: {active}</p>{status.isError && <p role="alert" className="text-sm text-destructive">{status.error instanceof Error ? status.error.message : "Unable to check payment"}</p>}<button type="button" onClick={() => void status.refetch()} disabled={status.isFetching} className="text-sm font-semibold text-primary">{status.isFetching ? "Checking…" : "Check payment status"}</button></div>
+    {active ? <div className="space-y-3 rounded-lg bg-muted p-4"><p className="text-sm">{status.data?.state === "failed" ? status.data.message : "Approve the payment on your phone. We will confirm it as soon as it is approved."}</p><p className="break-all font-mono text-xs">Reference: {active}</p>{status.isError && <p role="alert" className="text-sm text-destructive">{status.error instanceof Error ? status.error.message : "Unable to check payment"}</p>}<button type="button" onClick={() => void status.refetch()} disabled={status.isFetching} className="text-sm font-semibold text-primary">{status.isFetching ? "Checking…" : "Check payment status"}</button></div>
       : <button disabled={busy} className="h-12 w-full rounded-lg bg-primary font-semibold text-primary-foreground disabled:opacity-60">{busy ? "Submitting…" : draft ? "Retry same mobile payment" : props.payLabel}</button>}
     <p className="text-xs text-muted-foreground">Do not start a second payment while this request is being confirmed.</p>
   </form>;

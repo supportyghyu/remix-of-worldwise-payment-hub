@@ -35,7 +35,7 @@ export async function providerCall(path: string, body?: unknown): Promise<Record
   const direct = process.env["PAWAPAY_API_KEY"];
   const key = process.env["UDC_PAWAPAY_API_KEY"],
     gateway = process.env["LOVABLE_API_KEY"];
-  if (!direct && (!key || !gateway)) throw new Error("pawaPay is not connected yet.");
+  if (!direct && (!key || !gateway)) throw new Error("Mobile money is not connected yet.");
   const base = direct
     ? process.env["PAWAPAY_ENV"]?.toLowerCase() === "sandbox"
       ? "https://api.sandbox.pawapay.io"
@@ -53,13 +53,13 @@ export async function providerCall(path: string, body?: unknown): Promise<Record
       signal: AbortSignal.timeout(25000),
     });
   } catch {
-    throw new Error("pawaPay did not respond. Use Check status before trying again.");
+    throw new Error("The mobile money service did not respond. Use Check status before trying again.");
   }
   if (!response.ok) {
     const detail = await response.text();
     console.error("pawaPay request failed", response.status, detail);
     throw new Error(
-      `pawaPay could not process this request (${response.status}). Check your account configuration.`,
+      `Mobile money could not process this request (${response.status}). Check your account configuration.`,
     );
   }
   return (await response.json()) as Record<string, unknown>;
@@ -185,7 +185,7 @@ export async function initiateDeposit(session: Session, v: z.infer<typeof paymen
   const config = await catalogue();
   if (config.signedRequestsOnly)
     throw new Error(
-      "Your pawaPay account requires signed requests. Signing must be configured before collecting deposits.",
+      "This mobile money account requires signed requests. Signing must be configured before collecting deposits.",
     );
   const option = config.deposits.find(
     (o) => o.country === v.country && o.provider === v.provider && o.currency === v.currency,

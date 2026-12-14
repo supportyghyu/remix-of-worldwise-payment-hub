@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { WEBHOOK_EVENTS } from "@/lib/account";
-import { Logo } from "@/components/logo";
+import { SiteShell, WIDE } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/docs")({
   head: () => ({ meta: [
@@ -48,30 +48,25 @@ function Docs() {
   const pre = "mt-3 overflow-x-auto rounded-[6px] bg-ink p-4 font-mono text-xs leading-relaxed text-ink-foreground";
   const nav = [...SECTIONS.slice(0, 4).map((s) => [s.id, s.title] as const), ["webhooks", "Webhooks"] as const, ["errors", "Errors"] as const];
   return (
-    <div className="min-h-screen bg-muted font-sans">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:px-6">
-          <Logo suffix="Docs" />
-          <Link to="/dashboard" search={{ tab: "developer" }} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Dashboard</Link>
-        </div>
-      </header>
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <nav aria-label="Documentation" className="top-6 flex gap-1 overflow-x-auto lg:sticky lg:block lg:space-y-0.5 lg:self-start">
+    <SiteShell>
+      <div className={`${WIDE} pt-6`}><Link to="/dashboard" search={{ tab: "developer" }} className="inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Open developer dashboard</Link></div>
+      <div className={`${WIDE} grid gap-6 py-6 lg:grid-cols-[13rem_minmax(0,1fr)]`}>
+        <nav aria-label="Documentation" className="top-20 flex gap-1 overflow-x-auto lg:sticky lg:block lg:space-y-0.5 lg:self-start">
           {nav.map(([id, title]) => <a key={id} href={`#${id}`} className="block shrink-0 rounded-[6px] px-3 py-2 text-sm text-secondary-foreground hover:bg-card">{title}</a>)}
         </nav>
         <main className="min-w-0 space-y-4">
-          <div className="rounded-[8px] bg-card p-5 sm:p-6">
+          <div className="rounded-[8px] border border-border bg-card p-5 sm:p-6">
             <h1 className="text-2xl font-bold tracking-tight">API documentation</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Accept pay-ins, send payouts, create payment links and get notified by webhooks across Africa and the world, with one integration.</p>
           </div>
           {SECTIONS.slice(0, 4).map((s) => (
-            <section key={s.id} id={s.id} className="scroll-mt-6 rounded-[8px] bg-card p-5 sm:p-6">
+            <section key={s.id} id={s.id} className="scroll-mt-20 rounded-[8px] border border-border bg-card p-5 sm:p-6">
               <h2 className="text-lg font-semibold">{s.title}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{s.text}</p>
               <pre className={pre}>{s.code}</pre>
             </section>
           ))}
-          <section id="webhooks" className="scroll-mt-6 rounded-[8px] bg-card p-5 sm:p-6">
+          <section id="webhooks" className="scroll-mt-20 rounded-[8px] border border-border bg-card p-5 sm:p-6">
             <h2 className="text-lg font-semibold">Webhooks</h2>
             <p className="mt-2 text-sm text-muted-foreground">Add an address under Developer → Webhooks and choose its events. Each delivery is a POST with a JSON body and a Livra-Signature header: an HMAC-SHA256 of the raw body made with that webhook's signing secret. Check the signature before trusting the event and answer with a 2xx status.</p>
             <div className="mt-4 overflow-x-auto">
@@ -86,7 +81,7 @@ function Docs() {
 }`}</pre>
           </section>
           {SECTIONS.slice(4).map((s) => (
-            <section key={s.id} id={s.id} className="scroll-mt-6 rounded-[8px] bg-card p-5 sm:p-6">
+            <section key={s.id} id={s.id} className="scroll-mt-20 rounded-[8px] border border-border bg-card p-5 sm:p-6">
               <h2 className="text-lg font-semibold">{s.title}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{s.text}</p>
               <pre className={pre}>{s.code}</pre>
@@ -94,6 +89,6 @@ function Docs() {
           ))}
         </main>
       </div>
-    </div>
+    </SiteShell>
   );
 }

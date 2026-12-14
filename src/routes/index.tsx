@@ -3,7 +3,7 @@ import {
   ArrowRight, Smartphone, CreditCard, Link2, Repeat, Send, Download, Globe2, ShieldCheck, Zap, Receipt, Wallet, Check,
 } from "lucide-react";
 import { COUNTRIES } from "@/lib/payments";
-import { Logo } from "@/components/logo";
+import { CardPhoto, PosPhoto, SiteShell, WIDE } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -20,33 +20,21 @@ export const Route = createFileRoute("/")({
 });
 
 const SOLUTIONS = [
-  { icon: Download, title: "Pay-ins", text: "Collect via M-Pesa, MoMo, cards, USSD and bank in one checkout." },
-  { icon: Send, title: "Payouts", text: "Bulk-pay suppliers, staff and customers to wallets and banks." },
-  { icon: CreditCard, title: "Virtual cards", text: "Issue USD cards for online shopping, ads and subscriptions." },
-  { icon: Link2, title: "Payment links", text: "Share a link on WhatsApp or SMS and get paid in minutes." },
-  { icon: Repeat, title: "FX exchange", text: "Convert between KES, NGN, GHS, USD, EUR and more at live rates." },
-  { icon: Smartphone, title: "Airtime & paybill", text: "Sell airtime, pay bills and run paybill/till collections." },
+  { icon: Download, slug: "pay-ins", title: "Pay-ins", text: "Collect by card, mobile money, bank and crypto in one checkout." },
+  { icon: Send, slug: "payouts", title: "Payouts", text: "Withdraw to mobile wallets and bank accounts once verified." },
+  { icon: CreditCard, slug: "virtual-cards", title: "Business cards", text: "Issue Livra cards for online shopping, ads and subscriptions." },
+  { icon: Link2, slug: "payment-links", title: "Payment links", text: "Share a link on WhatsApp or SMS and get paid in minutes." },
+  { icon: Receipt, slug: "pos", title: "POS machines", text: "Accept in-person payments at your counter with printed receipts." },
+  { icon: Smartphone, slug: "utilities", title: "Airtime & bills", text: "Airtime, data, electricity, TV and water. Coming soon." },
 ];
 
 function Home() {
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
-      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+    <SiteShell>
+      <section className={`${WIDE} pt-4`}>
         <div className="bg-hero relative overflow-hidden rounded-[2rem] p-5 sm:p-8">
-          <nav className="flex items-center justify-between gap-4">
-            <Logo />
-            <div className="hidden items-center gap-7 text-sm text-secondary-foreground md:flex">
-              <a href="#solutions">Solutions</a><a href="#coverage">Coverage</a><a href="#developers">Developers</a>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link to="/auth" className="hidden rounded-full px-4 py-2 text-sm font-medium sm:inline">Sign in</Link>
-              <Link to="/auth" search={{ mode: "signup" }} className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground">
-                Get started <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </nav>
 
-          <div className="grid gap-10 pb-6 pt-14 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
+          <div className="grid items-center gap-10 py-6 lg:grid-cols-[1.1fr_1fr] lg:py-12">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-card/70 px-3 py-1 text-xs font-medium text-secondary-foreground">
                 <Globe2 className="h-3.5 w-3.5 text-primary" /> 54 African markets · 150+ global currencies
@@ -61,7 +49,7 @@ function Home() {
                 <Link to="/auth" search={{ mode: "signup" }} className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground">
                   Open free account <span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-ink-foreground"><ArrowRight className="h-3.5 w-3.5" /></span>
                 </Link>
-                <a href="#solutions" className="rounded-full bg-card/70 px-5 py-3 text-sm font-medium">See solutions</a>
+                <Link to="/$group" params={{ group: "solutions" }} className="rounded-full bg-card/70 px-5 py-3 text-sm font-medium">See solutions</Link>
               </div>
               <div className="mt-6 flex flex-wrap gap-4 text-xs text-secondary-foreground">
                 {["No setup fee", "Test pay-ins instantly", "KYC unlocks payouts"].map((t) => (
@@ -70,12 +58,8 @@ function Home() {
               </div>
             </div>
 
-            <div className="relative grid grid-cols-2 gap-3 self-end">
-              <div className="col-span-2 rounded-3xl bg-card-gradient p-5 text-primary-foreground shadow-soft">
-                <div className="flex items-center justify-between text-xs opacity-80"><span>Livra Virtual</span><span>VISA</span></div>
-                <p className="mt-8 font-mono text-lg tracking-widest">•••• •••• •••• 4821</p>
-                <div className="mt-4 flex justify-between text-xs opacity-80"><span>Available $2,480.00</span><span>12/29</span></div>
-              </div>
+            <div className="relative grid min-w-0 grid-cols-2 gap-3">
+              <CardPhoto eager className="col-span-2" />
               <div className="rounded-3xl bg-card p-4 shadow-soft">
                 <p className="text-xs text-muted-foreground">Today's pay-ins</p>
                 <p className="mt-1 text-2xl font-bold">KES 1.2M</p>
@@ -95,13 +79,13 @@ function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+      <section className={`${WIDE} py-20`}>
         <div className="grid gap-8 md:grid-cols-2">
           <h2 className="text-3xl font-semibold leading-tight sm:text-4xl">
             A global gateway built for <span className="text-primary">African</span> businesses and <span className="text-primary">global</span> ambitions.
           </h2>
           <p className="self-end text-muted-foreground">
-            Like Pesapal and Stripe in one place: local rails in every country, international cards and wallets, and a dashboard that shows every shilling, naira and dollar in real time.
+            Everything in one Livra account: local rails in every country, international cards and wallets, and a dashboard that shows every shilling, naira and dollar in real time.
           </p>
         </div>
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -116,7 +100,7 @@ function Home() {
         </div>
       </section>
 
-      <section id="solutions" className="mx-auto max-w-7xl px-4 sm:px-6">
+      <section id="solutions" className={`${WIDE}`}>
         <div className="grid gap-6 rounded-[2rem] bg-secondary p-6 sm:p-10 lg:grid-cols-[1fr_2.2fr]">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">Our solutions</p>
@@ -126,17 +110,32 @@ function Home() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {SOLUTIONS.map((s) => (
-              <div key={s.title} className="rounded-3xl bg-card p-5">
+              <Link key={s.title} to="/$group/$slug" params={{ group: "solutions", slug: s.slug }} className="rounded-3xl bg-card p-5 transition-shadow hover:shadow-soft">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-primary"><s.icon className="h-5 w-5" /></span>
                 <p className="mt-4 font-semibold">{s.title}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="coverage" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+      <section className={`${WIDE} pt-20`}>
+        <div className="grid items-center gap-8 rounded-[2rem] border border-border bg-card p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <PosPhoto className="mx-auto max-w-[17rem]" />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">In-person payments</p>
+            <h2 className="mt-3 text-3xl font-semibold">Livra <span className="text-primary">POS machines</span> for your counter.</h2>
+            <p className="mt-3 max-w-xl text-muted-foreground">Take payments face to face, print a receipt on the spot and see every sale next to your online payments in one Livra account.</p>
+            <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
+              {["Tap, insert or scan to pay", "Printed receipts", "One balance for shop and online", "Handheld and easy to carry"].map((t) => <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary" />{t}</li>)}
+            </ul>
+            <Link to="/$group/$slug" params={{ group: "solutions", slug: "pos" }} className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground">About POS machines <ArrowRight className="h-4 w-4" /></Link>
+          </div>
+        </div>
+      </section>
+
+      <section id="coverage" className={`${WIDE} py-20`}>
         <p className="text-xs font-semibold uppercase tracking-widest text-primary">Local coverage</p>
         <h2 className="mt-3 text-3xl font-semibold">The right method in every country</h2>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -151,18 +150,19 @@ function Home() {
         </div>
       </section>
 
-      <section id="developers" className="mx-auto max-w-7xl px-4 sm:px-6">
+      <section id="developers" className={`${WIDE}`}>
         <div className="grid gap-6 rounded-[2rem] bg-ink p-6 text-ink-foreground sm:p-10 lg:grid-cols-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-accent">Developers</p>
             <h2 className="mt-3 text-3xl font-semibold">One API. Every rail.</h2>
             <p className="mt-3 text-sm opacity-70">Start collecting payments right away; verify to unlock payouts. Webhooks, refunds and reconciliation built in.</p>
             <ul className="mt-5 space-y-2 text-sm">
-              {[[Receipt, "Instant receipts & webhooks"], [ShieldCheck, "PCI-DSS & KYC compliance"], [Repeat, "Automatic FX & settlement"]].map(([I, t]) => {
+              {[[Receipt, "Instant receipts & webhooks"], [ShieldCheck, "Business verification before payouts"], [Repeat, "Automatic FX & settlement"]].map(([I, t]) => {
                 const Icon = I as typeof Receipt;
                 return <li key={t as string} className="flex items-center gap-2"><Icon className="h-4 w-4 text-accent" />{t as string}</li>;
               })}
             </ul>
+            <Link to="/docs" className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground">Read the API docs <ArrowRight className="h-4 w-4" /></Link>
           </div>
           <pre className="overflow-x-auto rounded-2xl bg-card/10 p-5 text-xs leading-relaxed">{`POST /v1/payins
 {
@@ -177,7 +177,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <section className={`${WIDE} pt-16`}>
         <div className="bg-hero flex flex-col items-start justify-between gap-6 rounded-[2rem] p-8 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-2xl font-semibold sm:text-3xl">Ready to accept payments <span className="text-primary">everywhere?</span></h2>
@@ -185,11 +185,8 @@ function Home() {
           </div>
           <Link to="/auth" search={{ mode: "signup" }} className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground">Sign up free <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-          <Logo /><span>© {new Date().getFullYear()} Livra Payment. All rights reserved.</span>
-        </footer>
       </section>
-    </div>
+    </SiteShell>
   );
 }
 
