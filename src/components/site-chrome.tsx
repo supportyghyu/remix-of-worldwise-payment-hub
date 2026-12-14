@@ -130,39 +130,36 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const head = "text-sm font-semibold text-ink-foreground";
+  const link = "text-sm text-ink-foreground/65 transition-colors hover:text-accent";
   return (
-    <footer className={`${WIDE} mt-16 pb-4`}>
-      <div className="relative overflow-hidden rounded-[2rem] bg-ink text-ink-foreground">
-        <div aria-hidden className="pointer-events-none absolute -left-24 -top-32 h-96 w-96 rounded-full bg-primary/50 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-112 w-112 rounded-full bg-accent/25 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/3 h-72 w-72 rounded-full bg-primary/30 blur-3xl" />
-        <div className="relative p-5 sm:p-8 lg:p-10">
-          <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
-            <div>
-              <Logo framed />
-              <p className="mt-4 max-w-md text-sm opacity-75">One account for online payments, POS machines, payouts and business cards across Africa and the world.</p>
-            </div>
-            <Link to="/auth" search={{ mode: "signup" }} className={cta}>Open free account <ArrowRight className="h-4 w-4" /></Link>
-          </div>
-          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 rounded-3xl border border-ink-foreground/10 bg-ink-foreground/5 p-5 backdrop-blur-2xl sm:grid-cols-3 sm:p-8 xl:grid-cols-6">
-            {SITE.map((g) => (
-              <nav key={g.id} aria-label={g.label}>
-                <Link to="/$group" params={{ group: g.id }} className="text-sm font-semibold text-accent">{g.label}</Link>
-                <ul className="mt-3 space-y-2 text-sm">
-                  {g.pages.map((p) => <li key={p.slug}><PageLink group={g.id} page={p} className="opacity-75 hover:opacity-100">{p.title}</PageLink></li>)}
-                </ul>
-              </nav>
-            ))}
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-accent">Contact</p>
-              <a href={`mailto:${CONTACT_EMAIL}`} className="mt-3 block break-all text-sm opacity-75 hover:opacity-100">{CONTACT_EMAIL}</a>
-              <a href={`tel:${CONTACT_PHONE}`} className="mt-2 block text-sm opacity-75 hover:opacity-100">{CONTACT_PHONE}</a>
-            </div>
-          </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs opacity-70">
-            <span>© {new Date().getFullYear()} Livra Payment. All rights reserved.</span>
-            <span className="flex gap-4"><Link to="/auth">Sign in</Link><Link to="/auth" search={{ mode: "signup" }}>Open account</Link></span>
-          </div>
+    <footer className="relative mt-16 overflow-hidden bg-ink text-ink-foreground">
+      <div aria-hidden className="pointer-events-none absolute -left-32 -top-40 h-112 w-112 rounded-full bg-primary/35 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-48 right-0 h-112 w-112 rounded-full bg-primary/25 blur-3xl" />
+      <div className={`${WIDE} relative grid gap-12 py-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,4fr)] lg:py-20`}>
+        <div className="min-w-0">
+          <Logo framed />
+          <p className="mt-5 max-w-xs text-sm text-ink-foreground/65">One account for online payments, POS machines, payouts and business cards across Africa and the world.</p>
+          <p className={`${head} mt-8`}>Contact</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={`${link} mt-3 block break-all`}>{CONTACT_EMAIL}</a>
+          <a href={`tel:${CONTACT_PHONE}`} className={`${link} mt-2 block`}>{CONTACT_PHONE}</a>
+          <Link to="/auth" search={{ mode: "signup" }} className={`${cta} mt-7`}>Open free account <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 xl:grid-cols-5">
+          {SITE.map((g) => (
+            <nav key={g.id} aria-label={g.label}>
+              <Link to="/$group" params={{ group: g.id }} className={head}>{g.label}</Link>
+              <ul className="mt-5 space-y-3">
+                {g.pages.map((p) => <li key={p.slug}><PageLink group={g.id} page={p} className={link}>{p.title}</PageLink></li>)}
+              </ul>
+            </nav>
+          ))}
+        </div>
+      </div>
+      <div className="relative border-t border-ink-foreground/10">
+        <div className={`${WIDE} flex flex-wrap items-center justify-between gap-3 py-6 text-xs text-ink-foreground/60`}>
+          <span>Copyright {new Date().getFullYear()} Livra Payment. All rights reserved.</span>
+          <span className="flex gap-5"><Link to="/auth" className="hover:text-accent">Sign in</Link><Link to="/auth" search={{ mode: "signup" }} className="hover:text-accent">Open account</Link></span>
         </div>
       </div>
     </footer>
