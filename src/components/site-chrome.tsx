@@ -6,6 +6,7 @@ import { CONTACT_EMAIL, CONTACT_PHONE, SITE, type SiteGroup, type SitePage } fro
 import cardAsset from "@/assets/livra-business-card.jpg.asset.json";
 import stackAsset from "@/assets/livra-card-stack.jpg.asset.json";
 import posAsset from "@/assets/livra-pos-terminal.jpg.asset.json";
+import terminalAsset from "@/assets/livra-counter-terminal.jpg.asset.json";
 
 /** Page gutter shared by every public page: full width with breathing room that grows with the screen. */
 export const WIDE = "w-full px-4 sm:px-6 lg:px-10 2xl:px-16";
@@ -17,6 +18,10 @@ export function CardPhoto({ className = "", eager = false }: { className?: strin
 
 export function CardStackPhoto({ className = "" }: { className?: string }) {
   return <img src={stackAsset.url} alt="Three Livra business cards in dark, gold and blue" width={1024} height={1024} loading="eager" fetchPriority="high" className={`h-auto w-full mix-blend-multiply ${className}`} />;
+}
+
+export function TerminalPhoto({ className = "", eager = false }: { className?: string; eager?: boolean }) {
+  return <img src={terminalAsset.url} alt="Livra counter terminal showing a new sale, with a customer display beside it" width={1472} height={1104} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} className={`h-auto w-full mix-blend-multiply ${className}`} />;
 }
 
 export function PosPhoto({ className = "" }: { className?: string }) {
@@ -242,6 +247,7 @@ export function PageView({ group, page }: { group: SiteGroup; page: SitePage }) 
           </div>
           {page.image === "card" && <CardPhoto eager className="mx-auto max-w-xl" />}
           {page.image === "pos" && <PosPhoto className="mx-auto max-w-xs" />}
+          {page.image === "terminal" && <TerminalPhoto eager className="mx-auto max-w-2xl" />}
         </div>
       }>
 
@@ -256,6 +262,29 @@ export function PageView({ group, page }: { group: SiteGroup; page: SitePage }) 
           ))}
         </div>
       </section>
+
+      {page.sectors && (
+        <section className={`${WIDE} pt-12`}>
+          <div className="grid items-center gap-8 rounded-[2rem] border border-border bg-card p-6 sm:p-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <div className="min-w-0">
+              <h2 className="text-2xl font-semibold">Built for your kind of business</h2>
+              <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                {page.sectors.map(([title, text]) => (
+                  <li key={title} className="rounded-2xl bg-secondary p-4">
+                    <p className="font-semibold">{title}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="min-w-0 text-center">
+              <PosPhoto className="mx-auto max-w-[15rem]" />
+              <p className="mt-3 text-sm font-semibold">Handheld POS machine</p>
+              <p className="text-sm text-muted-foreground">Carry it to the customer and print receipts.</p>
+            </div>
+          </div>
+        </section>
+      )}
 
       {page.steps && (
         <section className={`${WIDE} pt-10`}>

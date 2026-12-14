@@ -11,7 +11,9 @@ export type SitePage = {
   points: [string, string][];
   steps?: string[];
   soon?: boolean;
-  image?: "card" | "pos";
+  image?: "card" | "pos" | "terminal";
+  /** Kinds of business the page is for, shown as a "Built for" list. */
+  sectors?: [string, string][];
   /** Opens an existing page instead of a page built from this record. */
   href?: "/docs";
 };
@@ -42,10 +44,15 @@ export const SITE: SiteGroup[] = [
         intro: "Issue Livra cards for your business, fund them from your balance and control each one from your dashboard.",
         points: [["Fund from your balance", "Top up a card or pull money back at any time."], ["Freeze in one tap", "Pause or cancel a card whenever you need to."], ["Your own design", "Choose a template, colour, background and logo."], ["Details stay protected", "Card details are hidden until you choose to reveal them."]],
         steps: ["Verify your business.", "Issue a card and choose its design.", "Top it up from your balance and start spending."] },
-      { slug: "pos", title: "POS machines", short: "Accept in-person payments at your counter.", image: "pos",
-        intro: "Take payments face to face with a Livra POS machine. Sales land in the same Livra account as your online payments.",
-        points: [["Tap, insert or scan", "Customers pay the way they prefer at the counter."], ["Printed receipts", "Give every customer a receipt on the spot."], ["One account", "In-store and online sales appear together in your dashboard."], ["Made for busy shops", "A handheld device your team can carry to the customer."]],
-        steps: ["Tell us about your shop and how many machines you need.", "We set up your machine on your Livra account.", "Start accepting in-person payments."] },
+      { slug: "pos", title: "POS terminals", short: "Counter terminals and handheld POS machines.", image: "terminal",
+        intro: "Take payments face to face with a Livra counter terminal or a handheld POS machine. Built for hospitals, pharmacies, retail shops, supermarkets, petrol stations and more, with every sale landing in the same Livra account as your online payments.",
+        points: [["Clear sale screen", "Pick the items, see the total and charge in one tap."], ["Customer display", "The customer sees the amount and pays by tap, insert or scan."], ["Handheld POS machine", "Carry the machine to the customer and print a receipt on the spot."], ["One account", "In-store and online sales appear together in your dashboard."]],
+        sectors: [["Hospitals", "Collect consultation, lab and ward payments at the cashier desk."], ["Pharmacies", "Ring up prescriptions and over-the-counter sales quickly."], ["Retail shops", "A tidy counter terminal for everyday sales."], ["Supermarkets", "Fast checkout lanes with a screen facing the customer."], ["Petrol stations", "Attendants take payment at the pump with a handheld machine."], ["Other businesses", "Restaurants, hotels, schools and any counter that takes payments."]],
+        steps: ["Tell us about your business and how many terminals you need.", "We set up your terminals on your Livra account.", "Start accepting in-person payments."] },
+      { slug: "petrol-stations", title: "Petrol stations", short: "Take payment at the pump and in the shop.", image: "pos",
+        intro: "Give every attendant a handheld Livra POS machine for the forecourt and put a counter terminal in the station shop. Fuel and shop sales arrive in one Livra account.",
+        points: [["Pay at the pump", "Attendants carry the machine to the car, so drivers pay without leaving it."], ["Tap, insert or scan", "Customers pay the way they prefer."], ["Printed receipts", "Hand over a receipt for every fill-up."], ["Shop and forecourt together", "See fuel and shop sales side by side in your dashboard."]],
+        steps: ["Tell us how many pumps and attendants you have.", "We set up your machines on your Livra account.", "Start taking payments at the pump."] },
       { slug: "utilities", title: "Airtime and bills", short: "Airtime, data, electricity, TV and water.", soon: true,
         intro: "Sell airtime and pay utility bills from your Livra balance. This service is coming soon.",
         points: [["Airtime and data", "Top up any supported network."], ["Electricity, TV and water", "Pay providers from one place."], ["Your own prices", "Set custom price lists for your customers."]] },
@@ -82,9 +89,9 @@ export const SITE: SiteGroup[] = [
       { slug: "cards", title: "Card pricing", short: "What it costs to issue and fund cards.",
         intro: "Issue business cards and fund them from your balance.",
         points: [["Fund from your balance", "Top ups move money you already hold in Livra."], ["Ask for your rate", "Contact us for current card rates."]] },
-      { slug: "pos", title: "POS pricing", short: "What a POS machine costs.",
-        intro: "POS machines are provided on request. Tell us about your shop and we will send a quote.",
-        points: [["Quote on request", "The cost depends on how many machines you need."], ["One account", "POS sales settle into your Livra balance."]] },
+      { slug: "pos", title: "POS pricing", short: "What POS terminals and machines cost.",
+        intro: "POS terminals and handheld machines are provided on request. Tell us about your business and we will send a quote.",
+        points: [["Quote on request", "The cost depends on which terminals you choose and how many you need."], ["One account", "POS sales settle into your Livra balance."]] },
     ],
   },
   {

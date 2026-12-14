@@ -115,3 +115,4 @@
 - [x] Header inside the gradient holder with wide hover menus; edge-to-edge dark footer styled after zota.com.
 - [x] Customer contact email and phone shown on Contact page and footer.
 - [x] Home page card picture: three stacked Livra cards like the owner's reference (dark, gold, blue).
+- [x] POS page shows the counter terminal with a clear sale screen plus the handheld machine, lists the business types, and Solutions has a Petrol stations page.

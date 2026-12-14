@@ -3,7 +3,7 @@ import {
   ArrowRight, Smartphone, CreditCard, Link2, Repeat, Send, Download, Globe2, ShieldCheck, Zap, Receipt, Wallet, Check,
 } from "lucide-react";
 import { COUNTRIES } from "@/lib/payments";
-import { CardStackPhoto, PosPhoto, SiteShell, WIDE } from "@/components/site-chrome";
+import { CardStackPhoto, PosPhoto, SiteShell, TerminalPhoto, WIDE } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,7 +24,7 @@ const SOLUTIONS = [
   { icon: Send, slug: "payouts", title: "Payouts", text: "Withdraw to mobile wallets and bank accounts once verified." },
   { icon: CreditCard, slug: "virtual-cards", title: "Business cards", text: "Issue Livra cards for online shopping, ads and subscriptions." },
   { icon: Link2, slug: "payment-links", title: "Payment links", text: "Share a link on WhatsApp or SMS and get paid in minutes." },
-  { icon: Receipt, slug: "pos", title: "POS machines", text: "Accept in-person payments at your counter with printed receipts." },
+  { icon: Receipt, slug: "pos", title: "POS terminals", text: "Counter terminals and handheld machines for hospitals, pharmacies, shops and petrol stations." },
   { icon: Smartphone, slug: "utilities", title: "Airtime & bills", text: "Airtime, data, electricity, TV and water. Coming soon." },
 ];
 
@@ -121,16 +121,22 @@ function Home() {
       </section>
 
       <section className={`${WIDE} pt-20`}>
-        <div className="grid items-center gap-8 rounded-[2rem] border border-border bg-card p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-          <PosPhoto className="mx-auto max-w-[17rem]" />
+        <div className="grid items-center gap-8 rounded-[2rem] border border-border bg-card p-6 sm:p-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          <div className="grid min-w-0 grid-cols-[minmax(0,3fr)_minmax(0,1fr)] items-end gap-3">
+            <TerminalPhoto />
+            <PosPhoto />
+          </div>
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">In-person payments</p>
-            <h2 className="mt-3 text-3xl font-semibold">Livra <span className="text-primary">POS machines</span> for your counter.</h2>
-            <p className="mt-3 max-w-xl text-muted-foreground">Take payments face to face, print a receipt on the spot and see every sale next to your online payments in one Livra account.</p>
+            <h2 className="mt-3 text-3xl font-semibold">Livra <span className="text-primary">POS terminals</span> for your counter.</h2>
+            <p className="mt-3 max-w-xl text-muted-foreground">A clear counter terminal and a handheld POS machine for hospitals, pharmacies, retail shops, supermarkets, petrol stations and more. Every sale sits next to your online payments in one Livra account.</p>
             <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
-              {["Tap, insert or scan to pay", "Printed receipts", "One balance for shop and online", "Handheld and easy to carry"].map((t) => <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary" />{t}</li>)}
+              {["Hospitals and pharmacies", "Retail shops and supermarkets", "Petrol stations", "Tap, insert or scan to pay", "Printed receipts", "One balance for shop and online"].map((t) => <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary" />{t}</li>)}
             </ul>
-            <Link to="/$group/$slug" params={{ group: "solutions", slug: "pos" }} className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground">About POS machines <ArrowRight className="h-4 w-4" /></Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/$group/$slug" params={{ group: "solutions", slug: "pos" }} className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground">About POS terminals <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/$group/$slug" params={{ group: "solutions", slug: "petrol-stations" }} className="rounded-full bg-secondary px-5 py-3 text-sm font-medium">For petrol stations</Link>
+            </div>
           </div>
         </div>
       </section>
