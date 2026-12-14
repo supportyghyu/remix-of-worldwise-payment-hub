@@ -21,7 +21,7 @@ vi.mock("@/lib/mobile-links.functions", () => ({ checkMobileLink: vi.fn(), payMo
 vi.mock("@/components/whop-checkout", () => ({ default: ({ amount, currency }: { amount: number; currency: string }) => <div role="status" aria-label="Secure checkout">{amount} {currency}</div> }));
 afterEach(cleanup);
 function show(country = "UG", amount = 3700, currency = "UGX", methods?: string[]) {
-  render(<QueryClientProvider client={new QueryClient()}><PaymentLinkCheckout slug="testslug" title="Test" amount={amount} currency={currency} country={country} methods={methods} payLabel="Pay" onDone={vi.fn()} onReference={vi.fn()} /></QueryClientProvider>);
+  render(<QueryClientProvider client={new QueryClient()}><PaymentLinkCheckout slug="testslug" title="Test" amount={amount} currency={currency} country={country} {...(methods ? { methods } : {})} payLabel="Pay" onDone={vi.fn()} onReference={vi.fn()} /></QueryClientProvider>);
 }
 it("keeps Card, Bank and Crypto available in Uganda and shows the exact USD charge", async () => {
   show();

@@ -3,13 +3,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
 import { LinkDialog } from "@/components/sell";
 
-const insert = vi.fn(async () => ({ error: null }));
+const insert = vi.fn(async (_value: Record<string, unknown>) => ({ error: null }));
 vi.mock("@/lib/db", () => ({ supabase: { from: () => ({ insert }) } }));
 vi.mock("@/lib/use-pawapay", () => ({ usePawaPay: () => ({ data: { deposits: [], payouts: [] }, isPending: false }) }));
 vi.mock("@/lib/use-whop-methods", () => ({ useWhopMethods: () => ({ isLoading: false, data: [{ type: "card", display_category: "card" }, { type: "crypto", display_category: "crypto" }] }) }));
 afterEach(() => { cleanup(); insert.mockClear(); });
 function show(content?: { id: string; name: string }) {
-  render(<QueryClientProvider client={new QueryClient()}><LinkDialog open onClose={vi.fn()} content={content} /></QueryClientProvider>);
+  render(<QueryClientProvider client={new QueryClient()}><LinkDialog open onClose={vi.fn()} {...(content ? { content } : {})} /></QueryClientProvider>);
 }
 it("offers only the four real payment categories", () => {
   show();
