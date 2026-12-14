@@ -1,5 +1,6 @@
 /** Public website menu: every header dropdown, footer column and marketing page reads from here. */
 export const CONTACT_EMAIL = "nexusplatformafrica@gmail.com";
+export const CONTACT_PHONE = "0795592662";
 
 export type SitePage = {
   slug: string;
@@ -97,8 +98,8 @@ export const SITE: SiteGroup[] = [
         intro: "Protection is built into every step, from sign-in to payout.",
         points: [["Verified payouts", "Money leaves an account only after the business is verified."], ["No stored card numbers", "Full card numbers are never saved in your records."], ["Protected API keys", "Secret keys are shown once and stored in protected form."], ["Signed webhooks", "Every notification carries a signature you can check."]] },
       { slug: "contact", title: "Contact", short: "Talk to our team.",
-        intro: "Questions about rates, POS machines or your account? Write to us and we will get back to you.",
-        points: [["Email", CONTACT_EMAIL], ["Sales and POS orders", "Tell us your country, business type and what you need."], ["Account help", "Write from the email address on your Livra account."]] },
+        intro: "Questions about rates, POS machines or your account? Write or call us and we will get back to you.",
+        points: [["Email", CONTACT_EMAIL], ["Phone", CONTACT_PHONE], ["Sales and POS orders", "Tell us your country, business type and what you need."], ["Account help", "Write from the email address on your Livra account."]] },
     ],
   },
   {

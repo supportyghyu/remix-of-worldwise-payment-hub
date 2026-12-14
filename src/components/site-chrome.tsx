@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { CONTACT_EMAIL, SITE, type SiteGroup, type SitePage } from "@/lib/site";
+import { CONTACT_EMAIL, CONTACT_PHONE, SITE, type SiteGroup, type SitePage } from "@/lib/site";
 import cardAsset from "@/assets/livra-business-card.jpg.asset.json";
 import posAsset from "@/assets/livra-pos-terminal.jpg.asset.json";
 
@@ -117,6 +117,7 @@ export function SiteFooter() {
           <Logo framed />
           <p className="mt-4 max-w-xs text-sm opacity-70">One account for online payments, POS machines, payouts and business cards across Africa and the world.</p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="mt-4 inline-block break-all text-sm font-medium text-accent">{CONTACT_EMAIL}</a>
+          <a href={`tel:${CONTACT_PHONE}`} className="mt-2 block text-sm font-medium text-accent">{CONTACT_PHONE}</a>
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 xl:grid-cols-5">
           {SITE.map((g) => (
@@ -202,7 +203,7 @@ export function PageView({ group, page }: { group: SiteGroup; page: SitePage }) 
             <p className="mt-4 max-w-2xl text-base text-secondary-foreground">{page.intro}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               {contact
-                ? <a href={`mailto:${CONTACT_EMAIL}`} className={cta}>Email us <ArrowRight className="h-4 w-4" /></a>
+                ? <><a href={`mailto:${CONTACT_EMAIL}`} className={cta}>Email us <ArrowRight className="h-4 w-4" /></a><a href={`tel:${CONTACT_PHONE}`} className="rounded-full bg-card/70 px-5 py-3 text-sm font-medium">Call {CONTACT_PHONE}</a></>
                 : <Link to="/auth" search={{ mode: "signup" }} className={cta}>Open free account <ArrowRight className="h-4 w-4" /></Link>}
               {!contact && <Link to="/$group/$slug" params={{ group: "company", slug: "contact" }} className="rounded-full bg-card/70 px-5 py-3 text-sm font-medium">Talk to us</Link>}
             </div>

@@ -112,4 +112,4 @@
 - [x] Full-width layout, dropdown header (Solutions, Coverage, Pricing, Company, Developers), footer and a page for every menu item.
 - [x] Real card picture, POS machines, and no other payment company names in customer-facing wording.
 - [ ] Real fee numbers on the Pricing pages (waits on the owner's fees).
-- [ ] Customer contact email and phone (waits on the owner; admin email shown meanwhile).
+- [x] Customer contact email and phone shown on Contact page and footer.
