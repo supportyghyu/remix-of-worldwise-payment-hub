@@ -5,7 +5,9 @@ import { convert } from "./payments";
 export const WHOP_ACCOUNT_ID = "biz_k2ByTZwELx3wJk";
 
 /** Currencies Whop can charge a custom amount in. */
-export const WHOP_CURRENCIES = new Set("usd sgd inr aud brl cad dkk eur nok gbp sek chf hkd huf jpy mxn myr pln czk nzd aed cop ron thb bgn idr dop php try krw twd vnd pkr clp uyu ars zar dzd tnd mad kes kwd jod all xcd amd bsd bhd bob bam khr crc xof egp etb gmd ghs gtq gyd ils jmd mop mga mur mdl mnt nad ngn mkd omr pyg pen qar rwf sar rsd lkr tzs ttd uzs cny kzt awg hnl".split(" "));
+// Only currencies accepted by this account's live external-checkout catalogue.
+// Others keep their local display price and use the shared USD quote instead.
+export const WHOP_CURRENCIES = new Set("usd sgd inr aud brl cad dkk eur nok gbp sek chf hkd huf jpy mxn myr pln czk nzd aed cop ron thb bgn idr dop php try krw twd vnd pkr clp uyu ars zar dzd mad kes all xcd amd bsd bob bam khr crc xof egp etb gmd gtq gyd ils jmd mop mga mur mdl mnt nad ngn mkd pyg pen qar rwf sar rsd lkr tzs ttd uzs cny kzt awg hnl".split(" "));
 
 export const canChargeIn = (currency: string) => WHOP_CURRENCIES.has(currency.toLowerCase());
 

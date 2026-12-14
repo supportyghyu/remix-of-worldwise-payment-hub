@@ -106,13 +106,16 @@ describe("cardBackground", () => {
   });
 });
 
-import { linkMethods, unlockedFiles, ALL_METHODS } from "@/lib/payments";
+import { linkMethods, unlockedFiles, PAYMENT_LINK_METHODS } from "@/lib/payments";
 describe("payment link methods", () => {
-  it("offers only the owner's chosen methods", () => {
-    expect(linkMethods(["M-Pesa", "Card"])).toEqual(["M-Pesa", "Card"]);
+  it("maps legacy choices to real provider categories", () => {
+    expect(linkMethods(["M-Pesa", "Card", "Apple Pay", "Bank transfer"])).toEqual(["Card", "Mobile money", "Bank"]);
   });
-  it("offers every method when the owner picked none", () => {
-    expect(linkMethods([])).toEqual(ALL_METHODS);
+  it("offers every real method when the owner picked none", () => {
+    expect(linkMethods([])).toEqual(PAYMENT_LINK_METHODS);
+  });
+  it("keeps only the real categories the owner selected", () => {
+    expect(linkMethods(["Crypto", "Card"])).toEqual(["Card", "Crypto"]);
   });
 });
 describe("paid content", () => {

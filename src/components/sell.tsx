@@ -2,9 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowRight, Copy, ExternalLink, Folder, FileText, FolderPlus, Upload, Link2, Trash2, Plus, Smartphone, Landmark, CreditCard, Wallet, Check, Image as ImageIcon, Film, Music } from "lucide-react";
+import { ArrowRight, Copy, ExternalLink, Folder, FileText, FolderPlus, Upload, Link2, Trash2, Plus, Smartphone, Landmark, CreditCard, Bitcoin, Check, Image as ImageIcon, Film, Music } from "lucide-react";
 import { supabase } from "@/lib/db";
-import { ALL_METHODS, CURRENCIES, fmt, methodType } from "@/lib/payments";
+import { CURRENCIES, fmt, PAYMENT_LINK_METHODS } from "@/lib/payments";
+import { whopChargeQuote } from "@/lib/whop";
+import { usePawaPay } from "@/lib/use-pawapay";
+import { mobileChoices, uniqueNetworks } from "@/lib/payment-choices";
+import { useWhopMethods } from "@/lib/use-whop-methods";
+import { whopCategory } from "@/lib/whop-methods";
 import { TableSkeleton, TilesSkeleton } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -12,7 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 
 const card = "rounded-[8px] bg-card p-5";
 const input = "w-full rounded-[6px] border border-input bg-card px-3 py-2.5 text-sm outline-hidden focus:ring-2 focus:ring-ring";
-const ICON = { mobile: Smartphone, bank: Landmark, card: CreditCard, other: Wallet };
+const ICON = { Card: CreditCard, "Mobile money": Smartphone, Bank: Landmark, Crypto: Bitcoin };
 
 type Item = { id: string; parent_id: string | null; kind: string; name: string; storage_path: string | null; mime: string | null; size: number | null; created_at: string };
 type PLink = { id: string; title: string; description: string | null; amount: number; currency: string; methods: string[]; slug: string; active: boolean; content_id: string | null; created_at: string };
@@ -32,16 +37,27 @@ function CopyBtn({ slug }: { slug: string }) {
   return <button type="button" onClick={() => { navigator.clipboard.writeText(payUrl(slug)); toast.success("Link copied"); }} className="rounded-full bg-secondary p-2 text-secondary-foreground" aria-label="Copy link"><Copy className="h-3.5 w-3.5" /></button>;
 }
 
-/** Create a payment link: title, info, amount, currency and accepted methods; optionally attached to content. */
+/** Create a payment link with real provider categories; content links use the same checkout. */
 export function LinkDialog({ open, onClose, content }: { open: boolean; onClose: () => void; content?: { id: string; name: string } | null }) {
   const qc = useQueryClient();
   const [currency, setCurrency] = useState(CURRENCIES[0] ?? "USD");
-  const [methods, setMethods] = useState<string[]>([]);
+  const [amount, setAmount] = useState("");
+  const [methods, setMethods] = useState<string[]>([...PAYMENT_LINK_METHODS]);
+  const quote = whopChargeQuote(Number(amount) > 0 ? Number(amount) : 1, currency);
+  const whop = useWhopMethods(quote.currency, quote.amount);
+  const catalogue = usePawaPay();
+  const networks = uniqueNetworks(mobileChoices(catalogue.data?.deposits ?? [], currency));
+  const available = (method: string) => {
+    if (method === "Bank") return true;
+    if (method === "Mobile money") return networks.length > 0;
+    const category = method === "Card" ? "card" : "crypto";
+    return (whop.data ?? []).some((m) => whopCategory(m) === category);
+  };
   const create = useMutation({
     mutationFn: async (v: { title: string; description: string | null; amount: number }) => {
       const { error } = await supabase.from("payment_links").insert({ ...v, currency, methods, content_id: content?.id ?? null }); if (error) throw error;
     },
-    onSuccess: () => { toast.success("Payment link created"); qc.invalidateQueries({ queryKey: ["links"] }); setMethods([]); onClose(); },
+    onSuccess: () => { toast.success("Payment link created"); qc.invalidateQueries({ queryKey: ["links"] }); setMethods([...PAYMENT_LINK_METHODS]); setAmount(""); onClose(); },
     onError: (e: Error) => toast.error(e.message),
   });
   const toggle = (m: string) => setMethods((s) => s.includes(m) ? s.filter((x) => x !== m) : [...s, m]);
@@ -52,28 +68,32 @@ export function LinkDialog({ open, onClose, content }: { open: boolean; onClose:
         <form className="space-y-4" onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
-          const title = String(f.get("title") ?? "").trim(); const amount = Number(f.get("amount"));
-          if (title.length < 2 || !(amount > 0) || amount > 10_000_000) { toast.error("Enter a title and a valid amount"); return; }
-          create.mutate({ title, amount, description: String(f.get("description") ?? "").trim().slice(0, 500) || null });
+          const title = String(f.get("title") ?? "").trim(); const value = Number(f.get("amount"));
+          if (title.length < 2 || !(value > 0) || value > 10_000_000) { toast.error("Enter a title and a valid amount"); return; }
+          if (!methods.length) { toast.error("Select at least one real payment method"); return; }
+          if (methods.some((m) => (m === "Card" || m === "Crypto") && whop.isLoading) || (methods.includes("Mobile money") && catalogue.isPending)) { toast.error("Payment methods are still loading. Please try again."); return; }
+          const unavailable = methods.filter((m) => !available(m));
+          if (unavailable.length) { toast.error(`${unavailable.join(", ")} is not available for this currency and amount. Increase the amount or deselect it.`); return; }
+          create.mutate({ title, amount: value, description: String(f.get("description") ?? "").trim().slice(0, 500) || null });
         }}>
           <label className="block text-sm">Title<input name="title" required defaultValue={content?.name ?? ""} maxLength={80} placeholder="e.g. Consultation fee" className={input + " mt-1"} /></label>
           <label className="block text-sm">Information for the buyer<textarea name="description" rows={3} maxLength={500} placeholder="What they get, delivery, terms…" className={input + " mt-1"} /></label>
           <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
-            <label className="text-sm">Amount<input name="amount" type="number" step="0.01" min="0.01" required className={input + " mt-1"} /></label>
+            <label className="text-sm">Amount<input name="amount" type="number" step="0.01" min="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} className={input + " mt-1"} /></label>
             <div className="text-sm">Currency
               <Select value={currency} onValueChange={setCurrency}><SelectTrigger className="mt-1 h-[42px]"><SelectValue /></SelectTrigger><SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
             </div>
           </div>
           <div>
             <div className="flex items-center justify-between text-sm"><span>Payment methods to accept</span>
-              <button type="button" className="text-xs text-primary" onClick={() => setMethods(methods.length === ALL_METHODS.length ? [] : ALL_METHODS)}>{methods.length === ALL_METHODS.length ? "Clear" : "Select all"}</button></div>
-            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {ALL_METHODS.map((m) => { const I = ICON[methodType(m)]; const on = methods.includes(m); return (
-                <button type="button" key={m} onClick={() => toggle(m)} aria-pressed={on} className={`relative flex items-center gap-2 rounded-[6px] border p-2.5 text-left text-xs font-medium ${on ? "border-primary bg-primary/10" : "border-border hover:border-primary/60"}`}>
-                  <I className="h-4 w-4 shrink-0 text-primary" /><span className="truncate">{m}</span>{on && <Check className="ml-auto h-3.5 w-3.5 shrink-0 text-primary" />}
+              <button type="button" className="text-xs text-primary" onClick={() => setMethods(methods.length === PAYMENT_LINK_METHODS.length ? [] : [...PAYMENT_LINK_METHODS])}>{methods.length === PAYMENT_LINK_METHODS.length ? "Clear" : "Select all"}</button></div>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {PAYMENT_LINK_METHODS.map((m) => { const I = ICON[m]; const on = methods.includes(m); const ready = available(m); return (
+                <button type="button" key={m} onClick={() => toggle(m)} aria-pressed={on} title={m === "Bank" ? "Real bank checkout where supported; Coming soon elsewhere" : ready ? `Available for ${currency}` : `Not available for this ${currency} amount`} className={`relative flex items-center gap-2 rounded-[6px] border p-2.5 text-left text-xs font-medium ${on ? "border-primary bg-primary/10" : "border-border hover:border-primary/60"}`}>
+                  <I className="h-4 w-4 shrink-0 text-primary" /><span>{m}</span>{on && <Check className="ml-auto h-3.5 w-3.5 shrink-0 text-primary" />}
                 </button>); })}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">{methods.length ? `${methods.length} selected` : "None selected — buyers can use every method."}</p>
+            <p className="mt-2 text-xs text-muted-foreground">Mobile money uses live {currency} networks only. Card and Crypto use USD conversion when required. Bank shows Coming soon where unsupported.</p>
           </div>
           <Button className="w-full" disabled={create.isPending}>{create.isPending ? "Creating…" : "Create link"}</Button>
         </form>

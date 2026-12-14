@@ -13,6 +13,8 @@ describe("Whop payments", () => {
     expect(canChargeIn("USD")).toBe(true);
     expect(canChargeIn("KES")).toBe(true);
     expect(canChargeIn("UGX")).toBe(false);
+    expect(canChargeIn("GHS")).toBe(false);
+    expect(canChargeIn("KWD")).toBe(false);
   });
 });
 

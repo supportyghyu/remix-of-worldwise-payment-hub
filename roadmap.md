@@ -1,3 +1,8 @@
+# Currency checkout reliability
+- [ ] Route account-rejected currencies through USD and show real provider amount limits.
+- [ ] Use real selected categories on payment-link and content checkout.
+- [ ] Verify GHS, UGX, ZMW, KES, ZAR, NGN, GBP and USD pages without charging money.
+
 # Developer, team and settings
 # Currency-specific payment category layout
 - [x] Replace competing payment selectors with top-level categories and provider-owned choices.

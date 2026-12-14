@@ -72,7 +72,7 @@ export function transactionsCsv(rows: TxLike[]): string {
 }
 
 // Indicative rates, units per 1 USD.
-export const RATES: Record<string, number> = { USD: 1, EUR: 0.92, GBP: 0.79, KES: 129, TZS: 2600, UGX: 3700, RWF: 1350, NGN: 1550, GHS: 15.5, ZAR: 18.2, ZMW: 26 };
+export const RATES: Record<string, number> = { USD: 1, EUR: 0.92, GBP: 0.79, KES: 129, TZS: 2600, UGX: 3700, RWF: 1350, NGN: 1550, GHS: 15.5, ZAR: 18.2, ZMW: 26, TND: 2.95, KWD: 0.307, JOD: 0.709, BHD: 0.376, OMR: 0.385 };
 
 /** Converts an amount between currencies through USD; unknown currencies convert 1:1 with USD. */
 export function convert(amount: number, from: string, to: string): number {
@@ -147,12 +147,20 @@ export function mergePriceList(country: string, custom: { id: string; utility_ty
   return [...mine, ...std].sort((a, b) => a.type.localeCompare(b.type) || a.provider.localeCompare(b.provider) || a.face - b.face);
 }
 
-/** Every payment method offered in any supported country. */
+/** Legacy country method names are retained only to migrate previously saved links. */
 export const ALL_METHODS = Array.from(new Set(COUNTRIES.flatMap((c) => c.methods)));
-/** Methods a buyer may use on a payment link; an owner who picked none accepts all. */
+export const PAYMENT_LINK_METHODS = ["Card", "Mobile money", "Bank", "Crypto"] as const;
+/** Real provider categories accepted by a link, including links saved with legacy method names. */
 export function linkMethods(methods: string[] | null | undefined): string[] {
-  const own = (methods ?? []).filter((m) => ALL_METHODS.includes(m));
-  return own.length ? own : ALL_METHODS;
+  if (!methods?.length) return [...PAYMENT_LINK_METHODS];
+  const selected = new Set<string>();
+  for (const method of methods) {
+    if ((PAYMENT_LINK_METHODS as readonly string[]).includes(method)) selected.add(method);
+    else if (method === "Apple Pay" || method === "Google Pay") selected.add("Card");
+    else if (methodType(method) === "mobile") selected.add("Mobile money");
+    else if (methodType(method) === "bank") selected.add("Bank");
+  }
+  return selected.size ? PAYMENT_LINK_METHODS.filter((m) => selected.has(m)) : [...PAYMENT_LINK_METHODS];
 }
 /** Files unlocked by paying for an item: the file itself, or every file inside a folder and its sub-folders. */
 export function unlockedFiles<T extends { id: string; parent_id: string | null; kind: string }>(items: T[], rootId: string): T[] {

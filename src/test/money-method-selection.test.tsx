@@ -10,7 +10,7 @@ vi.mock("@/lib/db", () => ({ paymentRequestHistory: async () => [] }));
 vi.mock("@/lib/pawapay.functions", () => ({ checkPawaPayDeposit: vi.fn(), createBankWithdrawalRequest: vi.fn(), createPawaPayDeposit: vi.fn(), createSettlementRequest: vi.fn(), createWithdrawalRequest: vi.fn() }));
 vi.mock("@/lib/whop.functions", () => ({ whopDepositState: vi.fn() }));
 vi.mock("@/lib/use-pawapay", () => ({ usePawaPay: () => ({ data: { deposits: [], payouts: [] }, isPending: false, isError: false }) }));
-vi.mock("@/lib/use-whop-methods", () => ({ useWhopMethods: () => ({ isLoading: false, data: [{ type: "card", display_category: "card" }, { type: "apple_pay", display_category: "card" }, { type: "google_pay", display_category: "card" }, { type: "us_bank_account", display_category: "bank" }, { type: "crypto", display_category: "crypto" }] }) }));
+vi.mock("@/lib/use-whop-methods", () => ({ useWhopMethods: () => ({ isLoading: false, data: [{ type: "card", display_category: "card" }, { type: "apple_pay", display_category: "card" }, { type: "google_pay", display_category: "card" }, { type: "us_bank_account", display_category: "bank" }, { type: "crypto", display_category: "crypto" }] }), useWhopMethodCatalogue: () => ({ data: [] }) }));
 vi.mock("@/components/whop-checkout", () => ({ default: ({ allowedMethods }: { allowedMethods: string[] }) => <div role="status" aria-label="Secure checkout">{allowedMethods.join(",")}</div> }));
 afterEach(cleanup);
 function show(children: React.ReactNode) {

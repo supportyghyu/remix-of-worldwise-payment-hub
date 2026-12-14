@@ -109,7 +109,7 @@ function PayPage() {
                 <h1 className="text-xl font-semibold">Choose how to pay</h1>
                 <p className="mb-6 mt-1 text-sm text-muted-foreground">Local prices stay visible; Card and Crypto use USD conversion when needed.</p>
                 <Suspense fallback={<FormSkeleton />}>
-                  <PaymentLinkCheckout slug={slug} title={link.title} amount={link.amount} currency={link.currency} country={link.country ?? ""} payLabel={`Pay ${price}`} onReference={(id) => { setResult({ state: "checking", reference: id }); navigate({ to: "/pay/$slug", params: { slug }, search: { mobile: id }, replace: true }); }} onDone={(o) => setResult(o)} />
+                  <PaymentLinkCheckout slug={slug} title={link.title} amount={link.amount} currency={link.currency} country={link.country ?? ""} methods={link.methods} payLabel={`Pay ${price}`} onReference={(id) => { setResult({ state: "checking", reference: id }); navigate({ to: "/pay/$slug", params: { slug }, search: { mobile: id }, replace: true }); }} onDone={(o) => setResult(o)} />
                 </Suspense>
               </>
             )}
