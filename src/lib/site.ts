@@ -11,7 +11,11 @@ export type SitePage = {
   points: [string, string][];
   steps?: string[];
   soon?: boolean;
-  image?: "card" | "pos" | "terminal";
+  image?: "card" | "pos" | "terminal" | "controller";
+  /** Headline figures shown as a row of large numbers. */
+  stats?: [string, string][];
+  /** Extra diagram under the points. */
+  diagram?: "forecourt";
   /** Kinds of business the page is for, shown as a "Built for" list. */
   sectors?: [string, string][];
   /** Opens an existing page instead of a page built from this record. */
@@ -49,10 +53,11 @@ export const SITE: SiteGroup[] = [
         points: [["Clear sale screen", "Pick the items, see the total and charge in one tap."], ["Customer display", "The customer sees the amount and pays by tap, insert or scan."], ["Handheld POS machine", "Carry the machine to the customer and print a receipt on the spot."], ["One account", "In-store and online sales appear together in your dashboard."]],
         sectors: [["Hospitals", "Collect consultation, lab and ward payments at the cashier desk."], ["Pharmacies", "Ring up prescriptions and over-the-counter sales quickly."], ["Retail shops", "A tidy counter terminal for everyday sales."], ["Supermarkets", "Fast checkout lanes with a screen facing the customer."], ["Petrol stations", "Attendants take payment at the pump with a handheld machine."], ["Other businesses", "Restaurants, hotels, schools and any counter that takes payments."]],
         steps: ["Tell us about your business and how many terminals you need.", "We set up your terminals on your Livra account.", "Start accepting in-person payments."] },
-      { slug: "petrol-stations", title: "Petrol stations", short: "Take payment at the pump and in the shop.", image: "pos",
-        intro: "Give every attendant a handheld Livra POS machine for the forecourt and put a counter terminal in the station shop. Fuel and shop sales arrive in one Livra account.",
-        points: [["Pay at the pump", "Attendants carry the machine to the car, so drivers pay without leaving it."], ["Tap, insert or scan", "Customers pay the way they prefer."], ["Printed receipts", "Hand over a receipt for every fill-up."], ["Shop and forecourt together", "See fuel and shop sales side by side in your dashboard."]],
-        steps: ["Tell us how many pumps and attendants you have.", "We set up your machines on your Livra account.", "Start taking payments at the pump."] },
+      { slug: "petrol-stations", title: "Petrol stations", short: "Pumps, tanks and payments in one system.", image: "controller", diagram: "forecourt",
+        intro: "Livra connects your pumps, tanks and price signs to your payments. We install a PTS-2 forecourt controller at your station through our hardware partner, and link it to your Livra POS terminals and your Livra account.",
+        stats: [["Up to 120", "pumps on one controller"], ["Up to 20", "tanks and fuel grades"], ["160+", "dispenser brands supported"], ["70+", "tank gauge brands supported"]],
+        points: [["Pumps under control", "The controller authorises each pump and records the litres and amount of every sale."], ["Petrol, diesel, LPG and CNG", "One controller manages every kind of dispenser on your forecourt."], ["Live tank levels", "Tank gauges report fuel levels and every delivery into a tank."], ["Price signs updated", "Change a fuel price once and your price signs follow."], ["Attendant tags", "Attendants tap a tag to open a pump, so you know who served each sale."], ["Works with your equipment", "The controller speaks to most dispenser, tank gauge and price sign brands, so you keep the pumps you have."], ["Reports from anywhere", "Sales, tank readings, deliveries and alerts reach your dashboard automatically."], ["Spot losses early", "Compare fuel sold with fuel in the tanks to catch leaks and theft."]],
+        steps: ["The attendant or cashier chooses the pump and the amount on a Livra terminal.", "The customer pays by tap, insert or scan.", "The controller opens the pump and the fuel is dispensed.", "The sale is closed with its litres and amount and a receipt is printed.", "The sale and the new tank level appear in your Livra dashboard."] },
       { slug: "utilities", title: "Airtime and bills", short: "Airtime, data, electricity, TV and water.", soon: true,
         intro: "Sell airtime and pay utility bills from your Livra balance. This service is coming soon.",
         points: [["Airtime and data", "Top up any supported network."], ["Electricity, TV and water", "Pay providers from one place."], ["Your own prices", "Set custom price lists for your customers."]] },

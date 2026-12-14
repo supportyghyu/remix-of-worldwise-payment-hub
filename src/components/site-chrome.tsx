@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE, type SiteGroup, type SitePage } from "@/lib/site";
+import { ControllerPhoto, ForecourtDiagram } from "@/components/forecourt";
 import cardAsset from "@/assets/livra-business-card.jpg.asset.json";
 import stackAsset from "@/assets/livra-card-stack.jpg.asset.json";
 import posAsset from "@/assets/livra-pos-terminal.jpg.asset.json";
@@ -254,9 +255,23 @@ export function PageView({ group, page }: { group: SiteGroup; page: SitePage }) 
           </div>
           {page.image === "card" && <CardPhoto eager className="mx-auto max-w-xl" />}
           {page.image === "pos" && <PosPhoto className="mx-auto max-w-xs" />}
+          {page.image === "controller" && <ControllerPhoto eager className="mx-auto max-w-xs" />}
           {page.image === "terminal" && <TerminalPhoto eager className="mx-auto max-w-2xl" />}
         </div>
       }>
+
+      {page.stats && (
+        <section className={`${WIDE} pt-10`}>
+          <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {page.stats.map(([value, label]) => (
+              <div key={label} className="rounded-3xl bg-ink p-6 text-ink-foreground">
+                <dd className="text-3xl font-bold text-accent sm:text-4xl">{value}</dd>
+                <dt className="mt-1 text-sm text-ink-foreground/70">{label}</dt>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <section className={`${WIDE} pt-10`}>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -269,6 +284,8 @@ export function PageView({ group, page }: { group: SiteGroup; page: SitePage }) 
           ))}
         </div>
       </section>
+
+      {page.diagram === "forecourt" && <section className={`${WIDE} pt-12`}><ForecourtDiagram /></section>}
 
       {page.sectors && (
         <section className={`${WIDE} pt-12`}>
@@ -297,7 +314,7 @@ export function PageView({ group, page }: { group: SiteGroup; page: SitePage }) 
         <section className={`${WIDE} pt-10`}>
           <div className="rounded-[2rem] bg-ink p-6 text-ink-foreground sm:p-10">
             <h2 className="text-2xl font-semibold">How it works</h2>
-            <ol className="mt-6 grid gap-4 md:grid-cols-3">
+            <ol className={`mt-6 grid gap-4 md:grid-cols-3 ${page.steps.length > 3 ? "xl:grid-cols-5" : ""}`}>
               {page.steps.map((s, i) => (
                 <li key={s} className="rounded-2xl bg-card/10 p-5">
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-sm font-bold text-accent-foreground">{i + 1}</span>

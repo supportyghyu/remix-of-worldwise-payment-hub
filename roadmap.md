@@ -116,3 +116,4 @@
 - [x] Customer contact email and phone shown on Contact page and footer.
 - [x] Home page card picture: three stacked Livra cards like the owner's reference (dark, gold, blue).
 - [x] POS page shows the counter terminal with a clear sale screen plus the handheld machine, lists the business types, and Solutions has a Petrol stations page.
+- [x] Petrol stations page rewritten around the PTS-2 forecourt controller, with a connection diagram and figures from its technical guide.
