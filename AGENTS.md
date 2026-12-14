@@ -56,3 +56,4 @@ use the editor.
 
 - Admin: /admin + admin.*; server checks roles. Why: shared records.
 - Public pages wrap in SiteShell (src/components/site-chrome.tsx); menu and page copy live in src/lib/site.ts, served by /$group and /$group/$slug. Pages pass their opening section to SiteShell's hero prop so the menu and hero share one gradient holder. Why: header, footer and pages stay in sync.
+- Public sign-up buttons use SignupButton (src/components/site-chrome.tsx) with the btn-shine utility. Why: one look and hover sweep everywhere.

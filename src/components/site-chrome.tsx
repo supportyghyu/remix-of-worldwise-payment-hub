@@ -12,6 +12,15 @@ import terminalAsset from "@/assets/livra-counter-terminal.jpg.asset.json";
 export const WIDE = "w-full px-4 sm:px-6 lg:px-10 2xl:px-16";
 const cta = "inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground";
 
+/** The one sign-up button used across the public site (same look as the home page opening button). */
+export function SignupButton({ children = "Open free account", className = "", onClick }: { children?: ReactNode; className?: string; onClick?: () => void }) {
+  return (
+    <Link to="/auth" search={{ mode: "signup" }} {...(onClick ? { onClick } : {})} className={`btn-shine inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground ${className}`}>
+      {children} <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink text-ink-foreground"><ArrowRight className="h-3.5 w-3.5" /></span>
+    </Link>
+  );
+}
+
 export function CardPhoto({ className = "", eager = false }: { className?: string; eager?: boolean }) {
   return <img src={cardAsset.url} alt="Black Livra business card" width={1200} height={800} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} className={`h-auto w-full mix-blend-multiply ${className}`} />;
 }
@@ -90,9 +99,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <Link to="/auth" className="hidden rounded-full px-4 py-2 text-sm font-medium sm:inline">Sign in</Link>
-          <Link to="/auth" search={{ mode: "signup" }} className="hidden items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground min-[420px]:inline-flex">
-            Get started <ArrowRight className="h-4 w-4" />
-          </Link>
+          <SignupButton className="max-[419px]:hidden">Get started</SignupButton>
           <button type="button" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} onClick={() => { setMenu(!menu); setOpen(null); }}
             className="grid h-10 w-10 place-items-center rounded-full bg-card/70 lg:hidden">
             {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -126,7 +133,7 @@ export function SiteHeader() {
           ))}
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Link to="/auth" onClick={close} className="rounded-full bg-card/70 px-4 py-3 text-center text-sm font-semibold">Sign in</Link>
-            <Link to="/auth" search={{ mode: "signup" }} onClick={close} className="rounded-full bg-accent px-4 py-3 text-center text-sm font-semibold text-accent-foreground">Get started</Link>
+            <SignupButton onClick={close}>Get started</SignupButton>
           </div>
         </nav>
       )}
@@ -148,7 +155,7 @@ export function SiteFooter() {
           <p className={`${head} mt-8`}>Contact</p>
           <a href={`mailto:${CONTACT_EMAIL}`} className={`${link} mt-3 block break-all`}>{CONTACT_EMAIL}</a>
           <a href={`tel:${CONTACT_PHONE}`} className={`${link} mt-2 block`}>{CONTACT_PHONE}</a>
-          <Link to="/auth" search={{ mode: "signup" }} className={`${cta} mt-7`}>Open free account <ArrowRight className="h-4 w-4" /></Link>
+          <SignupButton className="mt-7" />
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 xl:grid-cols-5">
           {SITE.map((g) => (
@@ -220,7 +227,7 @@ export function GroupView({ group, children }: { group: SiteGroup; children?: Re
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">{group.label}</p>
           <h1 className="mt-3 max-w-4xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{group.title}</h1>
           <p className="mt-4 max-w-2xl text-base text-secondary-foreground">{group.intro}</p>
-          <Link to="/auth" search={{ mode: "signup" }} className={`${cta} mt-7`}>Open free account <ArrowRight className="h-4 w-4" /></Link>
+          <SignupButton className="mt-7" />
         </div>
       }>
       <section className={`${WIDE} pt-10`}><PageCards group={group} /></section>
@@ -241,7 +248,7 @@ export function PageView({ group, page }: { group: SiteGroup; page: SitePage }) 
             <div className="mt-7 flex flex-wrap gap-3">
               {contact
                 ? <><a href={`mailto:${CONTACT_EMAIL}`} className={cta}>Email us <ArrowRight className="h-4 w-4" /></a><a href={`tel:${CONTACT_PHONE}`} className="rounded-full bg-card/70 px-5 py-3 text-sm font-medium">Call {CONTACT_PHONE}</a></>
-                : <Link to="/auth" search={{ mode: "signup" }} className={cta}>Open free account <ArrowRight className="h-4 w-4" /></Link>}
+                : <SignupButton />}
               {!contact && <Link to="/$group/$slug" params={{ group: "company", slug: "contact" }} className="rounded-full bg-card/70 px-5 py-3 text-sm font-medium">Talk to us</Link>}
             </div>
           </div>

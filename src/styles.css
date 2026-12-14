@@ -137,6 +137,24 @@
 @utility bg-hero { background: var(--gradient-hero); }
 @utility bg-card-gradient { background: var(--gradient-card); }
 @utility bg-auth-panel { background: var(--gradient-auth); }
+/* Sign-up buttons: a light band sweeps across on mouse-over. */
+@utility btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: box-shadow 0.3s, transform 0.3s;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 25%, oklch(1 0 0 / 0.75) 45%, oklch(0.8 0.14 250 / 0.55) 55%, transparent 75%);
+    transform: translateX(-120%);
+  }
+  &:hover, &:focus-visible { box-shadow: var(--shadow-soft); }
+  &:hover::after, &:focus-visible::after { transform: translateX(120%); transition: transform 0.8s ease; }
+  @media (prefers-reduced-motion: reduce) { &::after { display: none; } }
+}
 @utility shadow-soft { box-shadow: var(--shadow-soft); }
 
 /* Card face texture: stippled dots fading to the right, a folded diagonal sheen, embossed numbers. */
