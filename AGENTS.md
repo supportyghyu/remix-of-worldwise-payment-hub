@@ -55,4 +55,4 @@ use the editor.
 - Money-out forms stay open to everyone; MoveMoney asks for verification on submit and the transactions policy still enforces it. No "sandbox" wording anywhere. Why: owner wants a live product where only some services need verification.
 
 - Admin: /admin + admin.*; server checks roles. Why: shared records.
-- Public pages wrap in SiteShell (src/components/site-chrome.tsx); menu and page copy live in src/lib/site.ts, served by /$group and /$group/$slug. Why: header, footer and pages stay in sync.
+- Public pages wrap in SiteShell (src/components/site-chrome.tsx); menu and page copy live in src/lib/site.ts, served by /$group and /$group/$slug. Pages pass their opening section to SiteShell's hero prop so the menu and hero share one gradient holder. Why: header, footer and pages stay in sync.

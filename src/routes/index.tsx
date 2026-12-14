@@ -3,7 +3,7 @@ import {
   ArrowRight, Smartphone, CreditCard, Link2, Repeat, Send, Download, Globe2, ShieldCheck, Zap, Receipt, Wallet, Check,
 } from "lucide-react";
 import { COUNTRIES } from "@/lib/payments";
-import { CardPhoto, PosPhoto, SiteShell, WIDE } from "@/components/site-chrome";
+import { CardStackPhoto, PosPhoto, SiteShell, WIDE } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,9 +30,9 @@ const SOLUTIONS = [
 
 function Home() {
   return (
-    <SiteShell>
-      <section className={`${WIDE} pt-4`}>
-        <div className="bg-hero relative overflow-hidden rounded-[2rem] p-5 sm:p-8">
+    <SiteShell hero={
+        <div>
+
 
           <div className="grid items-center gap-10 py-6 lg:grid-cols-[1.1fr_1fr] lg:py-12">
             <div>
@@ -59,7 +59,7 @@ function Home() {
             </div>
 
             <div className="relative grid min-w-0 grid-cols-2 gap-3">
-              <CardPhoto eager className="col-span-2" />
+              <CardStackPhoto className="col-span-2 mx-auto max-w-md" />
               <div className="rounded-3xl bg-card p-4 shadow-soft">
                 <p className="text-xs text-muted-foreground">Today's pay-ins</p>
                 <p className="mt-1 text-2xl font-bold">KES 1.2M</p>
@@ -77,7 +77,7 @@ function Home() {
             </div>
           </div>
         </div>
-      </section>
+      }>
 
       <section className={`${WIDE} py-20`}>
         <div className="grid gap-8 md:grid-cols-2">

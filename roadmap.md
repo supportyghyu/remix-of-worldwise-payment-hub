@@ -112,4 +112,6 @@
 - [x] Full-width layout, dropdown header (Solutions, Coverage, Pricing, Company, Developers), footer and a page for every menu item.
 - [x] Real card picture, POS machines, and no other payment company names in customer-facing wording.
 - [ ] Real fee numbers on the Pricing pages (waits on the owner's fees).
+- [x] Header inside the gradient holder with wide hover menus; blurred glass footer.
 - [x] Customer contact email and phone shown on Contact page and footer.
+- [x] Home page card picture: three stacked Livra cards like the owner's reference (dark, gold, blue).
